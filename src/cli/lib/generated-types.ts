@@ -300,6 +300,19 @@ export interface DataSourceConfig {
    */
   category?: string;
   /**
+   * The law a figure from this source is computed under, cited where the figure is shown. A county_thresholds source that supplies the vote denominator (xlsx.sumAllValueColumns) names the statute that sets the signature requirement, so the platform cites it without carrying any region's law in its own code. See opuspopuli#1113.
+   */
+  legalBasis?: {
+    /**
+     * The citation as a reader sees it, e.g. 'California Elections Code §9118'.
+     */
+    citation: string;
+    /**
+     * The official text of the law.
+     */
+    url: string;
+  };
+  /**
    * Hints to help the AI find the right content
    */
   hints?: string[];

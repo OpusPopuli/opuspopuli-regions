@@ -358,6 +358,25 @@
           "type": "string",
           "description": "Sub-category for grouping (e.g., 'Assembly', 'Senate')"
         },
+        "legalBasis": {
+          "type": "object",
+          "required": ["citation", "url"],
+          "additionalProperties": false,
+          "description": "The law a figure from this source is computed under, cited where the figure is shown. A county_thresholds source that supplies the vote denominator (xlsx.sumAllValueColumns) names the statute that sets the signature requirement, so the platform cites it without carrying any region's law in its own code. See opuspopuli#1113.",
+          "properties": {
+            "citation": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The citation as a reader sees it, e.g. 'California Elections Code §9118'."
+            },
+            "url": {
+              "type": "string",
+              "format": "uri",
+              "pattern": "^https://",
+              "description": "The official text of the law."
+            }
+          }
+        },
         "hints": {
           "type": "array",
           "items": { "type": "string" },
