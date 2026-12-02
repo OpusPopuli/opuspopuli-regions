@@ -71,7 +71,7 @@ describe('DataSourceConfig.legalBasis (#1113)', () => {
       'a link that is not https',
       {
         citation: 'Example Elections Code §100',
-        url: 'http://law.example.gov/elec/100',
+        url: 'mailto:law@example.gov',
       },
     ],
     [
