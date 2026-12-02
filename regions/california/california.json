@@ -135,6 +135,10 @@
         "sourceType": "bulk_download",
         "contentGoal": "County totals for every gubernatorial candidate at the November 2022 general — the Elections Code §9118 denominator for a county initiative",
         "category": "Statement of Vote — Governor",
+        "legalBasis": {
+          "citation": "California Elections Code §9118",
+          "url": "https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=ELEC&sectionNum=9118"
+        },
         "bulk": {
           "format": "xlsx",
           "xlsx": {
