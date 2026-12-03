@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { walkJsonFiles } from './helpers';
 import { validateRegionFile } from '../src/cli/lib/schema-validator';
+import { boundaryCodeClashes } from '../src/cli/lib/boundary-codes';
 import { displayLayerClashes } from '../src/cli/lib/display-layers';
 
 const schemaPath = join(__dirname, '..', 'schema', 'region-plugin.schema.json');
@@ -117,18 +118,23 @@ describe('Region config validation', () => {
       return c.config.fipsCode?.length === 5 && !!c.config.parentRegionId;
     });
 
+    // Each state with every descendant, not just direct children: the
+    // consumer loads every enabled plugin under a state together.
+    const descendantsOf = (id: string): RawConfig[] =>
+      allConfigs
+        .filter((c) => c.config.parentRegionId === id)
+        .flatMap((c) => [c, ...descendantsOf(c.config.regionId)]);
+    const stateGroups = (): RawConfig[][] =>
+      allConfigs
+        .filter((c) => !c.config.parentRegionId)
+        .map((state) => [state, ...descendantsOf(state.config.regionId)]);
+
     it('no two display layers of one type claim the same rows across a state and its counties', () => {
-      const states = allConfigs.filter((c) => !c.config.parentRegionId);
-      // Every descendant, not just direct children: the consumer loads every
-      // enabled plugin under a state together.
-      const descendantsOf = (id: string): RawConfig[] =>
-        allConfigs
-          .filter((c) => c.config.parentRegionId === id)
-          .flatMap((c) => [c, ...descendantsOf(c.config.regionId)]);
-      const clashes = states.flatMap((state) =>
-        displayLayerClashes([state, ...descendantsOf(state.config.regionId)]),
-      );
-      expect(clashes).toEqual([]);
+      expect(stateGroups().flatMap(displayLayerClashes)).toEqual([]);
+    });
+
+    it('no two boundary layers of different types can give two jurisdictions the same code (opuspopuli#1526)', () => {
+      expect(stateGroups().flatMap(boundaryCodeClashes)).toEqual([]);
     });
 
     it.each(subRegionFiles)(
