@@ -80,4 +80,45 @@ describe('boundaryCodeClashes', () => {
       boundaryCodeClashes([region([layer('CITY'), layer('CITY')])]),
     ).toEqual([]);
   });
+
+  it('treats a layer keyed on a field other than GEOID as of unknown width', () => {
+    // PLACEFP is five digits: it could meet a county's GEOID.
+    expect(
+      boundaryCodeClashes([
+        region([layer('COUNTY'), { ...layer('CITY'), fipsField: 'PLACEFP' }]),
+      ]),
+    ).toHaveLength(1);
+  });
+
+  it('checks geoportal layers that write a code, and ignores those that write none', () => {
+    const withGeoportal = (geoportalLayers: unknown[]) => ({
+      config: {
+        boundarySources: { tigerLayers: [layer('CITY')], geoportalLayers },
+      },
+    });
+    expect(
+      boundaryCodeClashes([
+        withGeoportal([
+          {
+            jurisdictionType: 'FIRE_DISTRICT',
+            url: 'https://x.gov/0',
+            fipsField: 'ID',
+          },
+        ]),
+      ]),
+    ).toHaveLength(1);
+    expect(
+      boundaryCodeClashes([
+        withGeoportal([
+          { jurisdictionType: 'FIRE_DISTRICT', url: 'https://x.gov/0' },
+          {
+            jurisdictionType: 'COUNTY_SUPERVISOR_DISTRICT',
+            url: 'https://x.gov/1',
+            fipsField: 'SupNum',
+            fipsPrefix: 'sup-06097-',
+          },
+        ]),
+      ]),
+    ).toEqual([]);
+  });
 });
