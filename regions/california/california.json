@@ -28,15 +28,6 @@
           "ocdIdSegment": "/county:${name}"
         },
         {
-          "layer": "Places_CouSub_ConCity_SubMCD/MapServer",
-          "layerName": "Incorporated Places",
-          "outFields": "GEOID,NAME",
-          "jurisdictionType": "CITY",
-          "level": "MUNICIPAL",
-          "nameField": "NAME",
-          "ocdIdSegment": "/place:${name}"
-        },
-        {
           "layer": "Legislative/MapServer",
           "layerName": "119th Congressional Districts",
           "display": {
@@ -89,7 +80,8 @@
           "outFields": "GEOID,NAME",
           "jurisdictionType": "SCHOOL_DISTRICT_UNIFIED",
           "level": "DISTRICT",
-          "nameField": "NAME"
+          "nameField": "NAME",
+          "fipsPrefix": "unsd-"
         },
         {
           "layer": "School/MapServer",
@@ -97,7 +89,8 @@
           "outFields": "GEOID,NAME",
           "jurisdictionType": "SCHOOL_DISTRICT_HIGH",
           "level": "DISTRICT",
-          "nameField": "NAME"
+          "nameField": "NAME",
+          "fipsPrefix": "scsd-"
         },
         {
           "layer": "School/MapServer",
@@ -105,7 +98,17 @@
           "outFields": "GEOID,NAME",
           "jurisdictionType": "SCHOOL_DISTRICT_ELEMENTARY",
           "level": "DISTRICT",
-          "nameField": "NAME"
+          "nameField": "NAME",
+          "fipsPrefix": "elsd-"
+        },
+        {
+          "layer": "Places_CouSub_ConCity_SubMCD/MapServer",
+          "layerName": "Incorporated Places",
+          "outFields": "GEOID,NAME",
+          "jurisdictionType": "CITY",
+          "level": "MUNICIPAL",
+          "nameField": "NAME",
+          "ocdIdSegment": "/place:${name}"
         }
       ],
       "geoportalLayers": [

@@ -2,6 +2,7 @@ import Ajv from 'ajv';
 import addFormats from 'ajv-formats';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { boundaryCodeClashes } from './boundary-codes.js';
 import { displayLayerClashes } from './display-layers.js';
 
 export type ValidationResult =
@@ -52,7 +53,10 @@ export function validateRegionFile(
   const valid = validate(data);
   if (valid) {
     // Rules across array items, which JSON Schema can't state.
-    const clashes = displayLayerClashes([data]);
+    const clashes = [
+      ...displayLayerClashes([data]),
+      ...boundaryCodeClashes([data]),
+    ];
     return clashes.length ? { valid: false, errors: clashes } : { valid: true };
   }
   return {

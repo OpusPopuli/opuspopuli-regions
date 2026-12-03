@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { walkJsonFiles } from './helpers';
 import { validateRegionFile } from '../src/cli/lib/schema-validator';
+import { boundaryCodeClashes } from '../src/cli/lib/boundary-codes';
 import { displayLayerClashes } from '../src/cli/lib/display-layers';
 
 const schemaPath = join(__dirname, '..', 'schema', 'region-plugin.schema.json');
@@ -127,6 +128,18 @@ describe('Region config validation', () => {
           .flatMap((c) => [c, ...descendantsOf(c.config.regionId)]);
       const clashes = states.flatMap((state) =>
         displayLayerClashes([state, ...descendantsOf(state.config.regionId)]),
+      );
+      expect(clashes).toEqual([]);
+    });
+
+    it('no two boundary layers of different types can give two jurisdictions the same code (opuspopuli#1526)', () => {
+      const states = allConfigs.filter((c) => !c.config.parentRegionId);
+      const descendantsOf = (id: string): RawConfig[] =>
+        allConfigs
+          .filter((c) => c.config.parentRegionId === id)
+          .flatMap((c) => [c, ...descendantsOf(c.config.regionId)]);
+      const clashes = states.flatMap((state) =>
+        boundaryCodeClashes([state, ...descendantsOf(state.config.regionId)]),
       );
       expect(clashes).toEqual([]);
     });
