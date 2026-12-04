@@ -11,7 +11,8 @@
  *   block. Each metric is named once and says where it's read: `column` (and
  *   `marginColumn`) in a csv, `valueColumn` in an xlsx. If any metric is
  *   additive, the state's own row must be identified (`aggregateFilter` or
- *   `excludeLabels`), since that row is what the counties must sum to.
+ *   `excludeLabels`), since that row is what the counties must sum to. A
+ *   metric and vintage come from one source in the region.
  *
  * Each is a mistake the sync would otherwise find only when it runs.
  */
@@ -36,7 +37,7 @@ interface SourceLike {
     };
     xlsx?: { excludeLabels?: string[] };
   };
-  statistics?: { metrics?: MetricLike[] };
+  statistics?: { vintage?: string; metrics?: MetricLike[] };
 }
 
 /** One message per source missing what its dataType needs. */
@@ -46,10 +47,33 @@ export function sourceShapeErrors(configs: unknown[]): string[] {
       (c as { config?: { dataSources?: SourceLike[] } })?.config?.dataSources ??
       [],
   );
-  return sources.flatMap((s) => [
-    ...thresholdErrors(s),
-    ...statisticsErrors(s),
-  ]);
+  return [
+    ...sources.flatMap((s) => [...thresholdErrors(s), ...statisticsErrors(s)]),
+    ...repeatedAcrossSources(sources),
+  ];
+}
+
+/** A figure (metric and vintage) comes from one source, or the sync refuses it. */
+function repeatedAcrossSources(sources: SourceLike[]): string[] {
+  const firstSource = new Map<string, string | undefined>();
+  const errors: string[] = [];
+  for (const s of sources) {
+    if (s.dataType !== 'county_statistics') continue;
+    const vintage = s.statistics?.vintage;
+    for (const metric of new Set(
+      (s.statistics?.metrics ?? []).map((m) => m.metric),
+    )) {
+      const key = `${metric} (${vintage})`;
+      if (firstSource.has(key)) {
+        errors.push(
+          `county_statistics source ${s.url}: ${key} also comes from ${firstSource.get(key)}`,
+        );
+      } else {
+        firstSource.set(key, s.url);
+      }
+    }
+  }
+  return errors;
 }
 
 function thresholdErrors(s: SourceLike): string[] {
@@ -85,6 +109,11 @@ function statisticsErrors(s: SourceLike): string[] {
       `${at}: must be a bulk_download with exactly one of bulk.csv or bulk.xlsx`,
     );
     return errors;
+  }
+  if (csv && (csv.field || csv.valueColumn)) {
+    errors.push(
+      `${at}: bulk.csv field and valueColumn are county_thresholds'; name each metric's column instead`,
+    );
   }
   const metrics = s.statistics.metrics ?? [];
   errors.push(...metricErrors(at, metrics, csv ? 'csv' : 'xlsx'));

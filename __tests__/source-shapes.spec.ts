@@ -74,6 +74,20 @@ describe('sourceShapeErrors: county_statistics', () => {
     ).toEqual([expect.stringContaining('in an xlsx names its valueColumn')]);
   });
 
+  it("refuses county_thresholds' single-figure fields on a csv", () => {
+    expect(
+      errorsFor({
+        ...good,
+        bulk: {
+          ...CSV,
+          csv: { ...CSV.csv, field: 'population', valueColumn: 'POP' },
+        },
+      }),
+    ).toEqual([
+      expect.stringContaining("field and valueColumn are county_thresholds'"),
+    ]);
+  });
+
   it('refuses a metric named twice', () => {
     expect(
       errorsFor({ ...good, statistics: statistics([POP_CSV, POP_CSV]) }),
@@ -102,6 +116,34 @@ describe('sourceShapeErrors: county_statistics', () => {
         statistics: statistics([POP_XLSX]),
       }),
     ).toEqual([expect.stringContaining('bulk.xlsx.excludeLabels')]);
+  });
+});
+
+describe('sourceShapeErrors: across sources', () => {
+  const both = (second: Record<string, unknown>) =>
+    sourceShapeErrors([
+      {
+        config: {
+          dataSources: [
+            { url: 'a', ...good },
+            { url: 'b', ...good, ...second },
+          ],
+        },
+      },
+    ]);
+
+  it('refuses a figure two sources both supply', () => {
+    expect(both({})).toEqual([
+      expect.stringContaining('population (2024 estimates) also comes from a'),
+    ]);
+  });
+
+  it('accepts the same metric in another vintage', () => {
+    expect(
+      both({
+        statistics: { ...statistics([POP_CSV]), vintage: '2023 estimates' },
+      }),
+    ).toEqual([]);
   });
 });
 
