@@ -141,12 +141,6 @@ const FIELDS: Record<string, FieldSpec[]> = {
       warnMessage: 'usually in page text; add hint to contentGoal',
     },
   ],
-  // Not an HTML scrape. These come from official spreadsheets declared as
-  // bulk_download sources with an `xlsx` layout, so there are no CSS selectors
-  // to detect and every field is flagged manual. Listed here because the data
-  // type still needs describing — a reader asking "what must a region supply
-  // for county thresholds?" should find the answer in the same place as every
-  // other type.
   // An election calendar (opuspopuli#1496): one record per election, read
   // from its key-dates page by a staticManifest. The deadlines are the
   // calendar's own rows, never computed from the election date.
@@ -172,6 +166,12 @@ const FIELDS: Record<string, FieldSpec[]> = {
       warnMessage: 'only where the calendar states it; omit otherwise',
     },
   ],
+  // Not an HTML scrape. These come from official spreadsheets declared as
+  // bulk_download sources with an `xlsx` layout, so there are no CSS selectors
+  // to detect and every field is flagged manual. Listed here because the data
+  // type still needs describing — a reader asking "what must a region supply
+  // for county thresholds?" should find the answer in the same place as every
+  // other type.
   county_thresholds: [
     {
       name: 'countyLabel',

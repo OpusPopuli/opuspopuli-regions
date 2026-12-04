@@ -141,12 +141,13 @@
         "linkDiscovery": {
           "steps": [
             {
-              "textPattern": "^.+ Election - [A-Z][a-z]+ \\d{1,2}, \\d{4}$",
+              "textPattern": "^(?!.*\\bDistrict\\b).+ Election - [A-Z][a-z]+ \\d{1,2}, \\d{4}$",
               "hrefPattern": "^https://www\\.sos\\.ca\\.gov/elections/upcoming-elections/",
               "select": "all"
             },
             {
               "textPattern": "^Key Dates and Deadlines$",
+              "hrefPattern": "/key-dates",
               "select": "first"
             }
           ],
@@ -199,7 +200,8 @@
           "The listing links each upcoming statewide election as 'General Election - November 3, 2026'; its page links 'Key Dates and Deadlines', whose h2 repeats the election and whose two-column table gives each deadline",
           "The first row containing 'Election Day' is election day itself; the postmark row that mentions Election Day comes later. The consumer refuses a page whose table disagrees with its heading",
           "The table states the registration deadline (E-15) but not the vote-by-mail application deadline (E-7), so none is mapped: the consumer never computes one",
-          "County-administered elections are listed per county on a separate page; not read yet"
+          "County-administered elections are listed per county on a separate page; not read yet",
+          "A legislative district's special election names its district and is left out of step 1, since it isn't statewide"
         ]
       },
       {
