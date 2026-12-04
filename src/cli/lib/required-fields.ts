@@ -141,6 +141,31 @@ const FIELDS: Record<string, FieldSpec[]> = {
       warnMessage: 'usually in page text; add hint to contentGoal',
     },
   ],
+  // An election calendar (opuspopuli#1496): one record per election, read
+  // from its key-dates page by a staticManifest. The deadlines are the
+  // calendar's own rows, never computed from the election date.
+  election_dates: [
+    { name: 'name', detection: 'heading' },
+    { name: 'date', detection: 'date' },
+    {
+      name: 'kind',
+      detection: 'manual',
+      warnMessage: "map the election's name to primary, general or special",
+    },
+    { name: 'electionDay', detection: 'date' },
+    {
+      name: 'registrationDeadline',
+      detection: 'manual',
+      alwaysWarn: true,
+      warnMessage:
+        "select the calendar's own deadline row; never compute it from the election date",
+    },
+    {
+      name: 'vbmRequestDeadline',
+      detection: 'manual',
+      warnMessage: 'only where the calendar states it; omit otherwise',
+    },
+  ],
   // Not an HTML scrape. These come from official spreadsheets declared as
   // bulk_download sources with an `xlsx` layout, so there are no CSS selectors
   // to detect and every field is flagged manual. Listed here because the data
