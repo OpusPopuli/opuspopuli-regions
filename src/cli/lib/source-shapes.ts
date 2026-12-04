@@ -6,13 +6,37 @@
  *
  * - A county_thresholds `bulk.csv` names its one figure: `field` and
  *   `valueColumn` (the consumer reads exactly that column).
- * - A county_statistics source declares its metrics in `statistics`.
+ * - A county_statistics source is a `bulk_download` of one file, `bulk.csv`
+ *   or `bulk.xlsx`, with a readable name (`category`) and a `statistics`
+ *   block. Each metric is named once and says where it's read: `column` (and
+ *   `marginColumn`) in a csv, `valueColumn` in an xlsx. If any metric is
+ *   additive, the state's own row must be identified (`aggregateFilter` or
+ *   `excludeLabels`), since that row is what the counties must sum to.
+ *
+ * Each is a mistake the sync would otherwise find only when it runs.
  */
+interface MetricLike {
+  metric?: string;
+  column?: string;
+  valueColumn?: number;
+  marginColumn?: string;
+  additive?: boolean;
+}
+
 interface SourceLike {
   url?: string;
   dataType?: string;
-  bulk?: { csv?: { field?: string; valueColumn?: string } };
-  statistics?: unknown;
+  sourceType?: string;
+  category?: string;
+  bulk?: {
+    csv?: {
+      field?: string;
+      valueColumn?: string;
+      aggregateFilter?: Record<string, string>;
+    };
+    xlsx?: { excludeLabels?: string[] };
+  };
+  statistics?: { metrics?: MetricLike[] };
 }
 
 /** One message per source missing what its dataType needs. */
@@ -22,21 +46,81 @@ export function sourceShapeErrors(configs: unknown[]): string[] {
       (c as { config?: { dataSources?: SourceLike[] } })?.config?.dataSources ??
       [],
   );
-  const errors: string[] = [];
-  for (const s of sources) {
-    const csv = s.bulk?.csv;
-    if (
-      s.dataType === 'county_thresholds' &&
-      csv &&
-      (!csv.field || !csv.valueColumn)
-    ) {
-      errors.push(
+  return sources.flatMap((s) => [
+    ...thresholdErrors(s),
+    ...statisticsErrors(s),
+  ]);
+}
+
+function thresholdErrors(s: SourceLike): string[] {
+  const csv = s.bulk?.csv;
+  if (s.dataType !== 'county_thresholds' || !csv) return [];
+  return !csv.field || !csv.valueColumn
+    ? [
         `county_thresholds source ${s.url}: bulk.csv needs field and valueColumn`,
-      );
+      ]
+    : [];
+}
+
+function statisticsErrors(s: SourceLike): string[] {
+  const at = `county_statistics source ${s.url}`;
+  if (s.dataType !== 'county_statistics') {
+    return s.statistics
+      ? [
+          `${s.dataType} source ${s.url}: statistics belongs only on county_statistics`,
+        ]
+      : [];
+  }
+  if (!s.statistics) {
+    return [`${at}: needs a statistics block declaring its metrics`];
+  }
+  const errors: string[] = [];
+  if (!s.category) {
+    errors.push(`${at}: needs a category, the source name a reader sees`);
+  }
+  const csv = s.bulk?.csv;
+  const xlsx = s.bulk?.xlsx;
+  if (s.sourceType !== 'bulk_download' || Boolean(csv) === Boolean(xlsx)) {
+    errors.push(
+      `${at}: must be a bulk_download with exactly one of bulk.csv or bulk.xlsx`,
+    );
+    return errors;
+  }
+  const metrics = s.statistics.metrics ?? [];
+  errors.push(...metricErrors(at, metrics, csv ? 'csv' : 'xlsx'));
+  const stateRow = csv
+    ? Object.keys(csv.aggregateFilter ?? {}).length > 0
+    : (xlsx?.excludeLabels ?? []).length > 0;
+  if (!stateRow && metrics.some((m) => m.additive !== false)) {
+    errors.push(
+      `${at}: an additive metric needs the state's row identified (${csv ? 'bulk.csv.aggregateFilter' : 'bulk.xlsx.excludeLabels'}) to reconcile against, or additive: false`,
+    );
+  }
+  return errors;
+}
+
+/** Each metric once, read from the kind of column its file has. */
+function metricErrors(
+  at: string,
+  metrics: MetricLike[],
+  format: 'csv' | 'xlsx',
+): string[] {
+  const errors: string[] = [];
+  const seen = new Set<string>();
+  for (const m of metrics) {
+    if (m.metric && seen.has(m.metric)) {
+      errors.push(`${at}: metric ${m.metric} is named more than once`);
     }
-    if (s.dataType === 'county_statistics' && !s.statistics) {
+    if (m.metric) seen.add(m.metric);
+    const ok =
+      format === 'csv'
+        ? Boolean(m.column) && m.valueColumn === undefined
+        : m.valueColumn !== undefined && !m.column && !m.marginColumn;
+    if (!ok) {
       errors.push(
-        `county_statistics source ${s.url}: needs a statistics block declaring its metrics`,
+        format === 'csv'
+          ? `${at}: metric ${m.metric} in a csv names its column (and marginColumn), not valueColumn`
+          : `${at}: metric ${m.metric} in an xlsx names its valueColumn, not column or marginColumn`,
       );
     }
   }

@@ -53,6 +53,7 @@ describe('county_statistics schema (opuspopuli#1485)', () => {
     expect(
       valid({
         dataType: 'county_statistics',
+        category: 'Example Population Estimates',
         bulk: CSV,
         statistics: STATISTICS,
       }),
