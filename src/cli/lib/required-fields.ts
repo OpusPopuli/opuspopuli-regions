@@ -147,6 +147,31 @@ const FIELDS: Record<string, FieldSpec[]> = {
   // type still needs describing — a reader asking "what must a region supply
   // for county thresholds?" should find the answer in the same place as every
   // other type.
+  // An election calendar (opuspopuli#1496): one record per election, read
+  // from its key-dates page by a staticManifest. The deadlines are the
+  // calendar's own rows, never computed from the election date.
+  election_dates: [
+    { name: 'name', detection: 'heading' },
+    { name: 'date', detection: 'date' },
+    {
+      name: 'kind',
+      detection: 'manual',
+      warnMessage: "map the election's name to primary, general or special",
+    },
+    { name: 'electionDay', detection: 'date' },
+    {
+      name: 'registrationDeadline',
+      detection: 'manual',
+      alwaysWarn: true,
+      warnMessage:
+        "select the calendar's own deadline row; never compute it from the election date",
+    },
+    {
+      name: 'vbmRequestDeadline',
+      detection: 'manual',
+      warnMessage: 'only where the calendar states it; omit otherwise',
+    },
+  ],
   county_thresholds: [
     {
       name: 'countyLabel',

@@ -280,7 +280,7 @@ export interface DataSourceConfig {
    */
   url: string;
   /**
-   * What type of content this source provides. Daily journals / meeting minutes go under 'meetings' with sourceType=pdf_archive — the consumer partitions by sourceType internally. 'civics' marks a source of region governmental structure, process, and vocabulary; the civics-ingest handler scrapes it and uses the private prompt-service to extract structured shape (chambers, measure types, lifecycle stages with status patterns, glossary) plus a plain-language rewrite for laypeople. Verbatim source text and the AI rewrite are stored together — never one without the other. 'bills' marks a source of individual legislative bills (AB, SB, ACA, SCA, etc.): either an official legislature website, which the bills-ingest handler crawls from the seed URL extracting one Bill record per detail page, or (sourceType=bulk_download) one table of a legislature's published database export. See opuspopuli#686.
+   * What type of content this source provides. Daily journals / meeting minutes go under 'meetings' with sourceType=pdf_archive — the consumer partitions by sourceType internally. 'civics' marks a source of region governmental structure, process, and vocabulary; the civics-ingest handler scrapes it and uses the private prompt-service to extract structured shape (chambers, measure types, lifecycle stages with status patterns, glossary) plus a plain-language rewrite for laypeople. Verbatim source text and the AI rewrite are stored together — never one without the other. 'bills' marks a source of individual legislative bills (AB, SB, ACA, SCA, etc.): either an official legislature website, which the bills-ingest handler crawls from the seed URL extracting one Bill record per detail page, or (sourceType=bulk_download) one table of a legislature's published database export. See opuspopuli#686. 'election_dates' marks an election calendar: an html_scrape source whose linkDiscovery walks to each election's key-dates page, read by a staticManifest into one record per page with fields name, kind, date, electionDay and registrationDeadline (and vbmRequestDeadline where the calendar states one), dates as the page writes them; the consumer checks electionDay against date and never computes a deadline. See opuspopuli#1496.
    */
   dataType:
     | 'propositions'
@@ -290,7 +290,8 @@ export interface DataSourceConfig {
     | 'lobbying'
     | 'civics'
     | 'bills'
-    | 'county_thresholds';
+    | 'county_thresholds'
+    | 'election_dates';
   /**
    * Natural language description of what to find/extract
    */
