@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { boundaryCodeClashes } from './boundary-codes.js';
 import { displayLayerClashes } from './display-layers.js';
+import { sourceShapeErrors } from './source-shapes.js';
 
 export type ValidationResult =
   | { valid: true }
@@ -56,6 +57,7 @@ export function validateRegionFile(
     const clashes = [
       ...displayLayerClashes([data]),
       ...boundaryCodeClashes([data]),
+      ...sourceShapeErrors([data]),
     ];
     return clashes.length ? { valid: false, errors: clashes } : { valid: true };
   }

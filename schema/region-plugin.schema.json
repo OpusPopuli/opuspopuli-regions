@@ -346,9 +346,10 @@
             "civics",
             "bills",
             "county_thresholds",
-            "election_dates"
+            "election_dates",
+            "county_statistics"
           ],
-          "description": "What type of content this source provides. Daily journals / meeting minutes go under 'meetings' with sourceType=pdf_archive — the consumer partitions by sourceType internally. 'civics' marks a source of region governmental structure, process, and vocabulary; the civics-ingest handler scrapes it and uses the private prompt-service to extract structured shape (chambers, measure types, lifecycle stages with status patterns, glossary) plus a plain-language rewrite for laypeople. Verbatim source text and the AI rewrite are stored together — never one without the other. 'bills' marks a source of individual legislative bills (AB, SB, ACA, SCA, etc.): either an official legislature website, which the bills-ingest handler crawls from the seed URL extracting one Bill record per detail page, or (sourceType=bulk_download) one table of a legislature's published database export. See opuspopuli#686. 'election_dates' marks an election calendar: an html_scrape source whose linkDiscovery walks to each election's key-dates page, read by a staticManifest into one record per page with fields name, kind, date, electionDay and registrationDeadline (and vbmRequestDeadline where the calendar states one), dates as the page writes them; the consumer checks electionDay against date and never computes a deadline. See opuspopuli#1496."
+          "description": "What type of content this source provides. Daily journals / meeting minutes go under 'meetings' with sourceType=pdf_archive — the consumer partitions by sourceType internally. 'civics' marks a source of region governmental structure, process, and vocabulary; the civics-ingest handler scrapes it and uses the private prompt-service to extract structured shape (chambers, measure types, lifecycle stages with status patterns, glossary) plus a plain-language rewrite for laypeople. Verbatim source text and the AI rewrite are stored together — never one without the other. 'bills' marks a source of individual legislative bills (AB, SB, ACA, SCA, etc.): either an official legislature website, which the bills-ingest handler crawls from the seed URL extracting one Bill record per detail page, or (sourceType=bulk_download) one table of a legislature's published database export. See opuspopuli#686. 'election_dates' marks an election calendar: an html_scrape source whose linkDiscovery walks to each election's key-dates page, read by a staticManifest into one record per page with fields name, kind, date, electionDay and registrationDeadline (and vbmRequestDeadline where the calendar states one), dates as the page writes them; the consumer checks electionDay against date and never computes a deadline. See opuspopuli#1496. 'county_statistics' marks a source of county figures: a bulk_download whose file layout is bulk.csv (keyed by FIPS, the state's row by aggregateFilter) or bulk.xlsx (keyed by county name, the state's row by excludeLabels), and whose statistics block maps its columns to metrics. Every county and the state are written for every metric, or none; an additive metric must sum to the state's row. See opuspopuli#1485."
         },
         "contentGoal": {
           "type": "string",
@@ -358,6 +359,63 @@
         "category": {
           "type": "string",
           "description": "Sub-category for grouping (e.g., 'Assembly', 'Senate')"
+        },
+        "statistics": {
+          "type": "object",
+          "required": ["vintage", "asOf", "metrics"],
+          "additionalProperties": false,
+          "description": "The county figures a county_statistics source supplies (opuspopuli#1485). A new figure is an entry in metrics, never a column, a consumer branch and a GraphQL field. The file layout stays in bulk.csv or bulk.xlsx.",
+          "properties": {
+            "vintage": {
+              "type": "string",
+              "minLength": 1,
+              "description": "What the figures describe, as the source labels it: '2020–2024 ACS 5-year', 'FY 2023–24'."
+            },
+            "asOf": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+              "description": "When that vintage ends or was published, YYYY-MM-DD. Orders 'latest'."
+            },
+            "metrics": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "required": ["metric", "unit"],
+                "additionalProperties": false,
+                "properties": {
+                  "metric": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9_]*$",
+                    "description": "A stable key: median_household_income, renter_share."
+                  },
+                  "unit": {
+                    "type": "string",
+                    "enum": ["usd", "percent", "people", "years", "count"]
+                  },
+                  "column": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "Header of the column holding it, for a bulk.csv source."
+                  },
+                  "valueColumn": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "description": "0-based index of the column holding it, for a bulk.xlsx source."
+                  },
+                  "marginColumn": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "Header of its margin-of-error column (ACS), for a bulk.csv source."
+                  },
+                  "additive": {
+                    "type": "boolean",
+                    "description": "Counties sum to the state, so the state's row must equal their sum (default true). False for a median or a rate."
+                  }
+                }
+              }
+            }
+          }
         },
         "legalBasis": {
           "type": "object",
@@ -712,7 +770,7 @@
         "csv": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["field", "fipsColumns", "valueColumn"],
+          "required": ["fipsColumns"],
           "description": "Layout of a flat delimited file read by a domain handler to fill in specific fields on rows it already owns. Distinct from columnMappings, which describes a feed the generic bulk path ingests wholesale.",
           "properties": {
             "field": {
