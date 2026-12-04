@@ -95,7 +95,7 @@ export type BulkDownloadConfig = {
     /**
      * Which figure this source supplies. Explicit rather than inferred from column names, so a second delimited source cannot silently be mistaken for this one.
      */
-    field: 'population';
+    field?: 'population';
     /**
      * Columns concatenated, in order, to form the FIPS code. The Census splits it: STATE 06 + COUNTY 057 = 06057. Concatenating beats matching county names, which requires two publishers to agree on spelling forever.
      *
@@ -109,7 +109,7 @@ export type BulkDownloadConfig = {
     /**
      * Column holding the value.
      */
-    valueColumn: string;
+    valueColumn?: string;
     /**
      * A row is data only if every one of these columns equals its value. Census county files carry state-level rows too (SUMLEV 040 alongside 050); writing one as a county would put a state's population on a county page and look entirely plausible.
      */
@@ -280,7 +280,7 @@ export interface DataSourceConfig {
    */
   url: string;
   /**
-   * What type of content this source provides. Daily journals / meeting minutes go under 'meetings' with sourceType=pdf_archive — the consumer partitions by sourceType internally. 'civics' marks a source of region governmental structure, process, and vocabulary; the civics-ingest handler scrapes it and uses the private prompt-service to extract structured shape (chambers, measure types, lifecycle stages with status patterns, glossary) plus a plain-language rewrite for laypeople. Verbatim source text and the AI rewrite are stored together — never one without the other. 'bills' marks a source of individual legislative bills (AB, SB, ACA, SCA, etc.): either an official legislature website, which the bills-ingest handler crawls from the seed URL extracting one Bill record per detail page, or (sourceType=bulk_download) one table of a legislature's published database export. See opuspopuli#686. 'election_dates' marks an election calendar: an html_scrape source whose linkDiscovery walks to each election's key-dates page, read by a staticManifest into one record per page with fields name, kind, date, electionDay and registrationDeadline (and vbmRequestDeadline where the calendar states one), dates as the page writes them; the consumer checks electionDay against date and never computes a deadline. See opuspopuli#1496.
+   * What type of content this source provides. Daily journals / meeting minutes go under 'meetings' with sourceType=pdf_archive — the consumer partitions by sourceType internally. 'civics' marks a source of region governmental structure, process, and vocabulary; the civics-ingest handler scrapes it and uses the private prompt-service to extract structured shape (chambers, measure types, lifecycle stages with status patterns, glossary) plus a plain-language rewrite for laypeople. Verbatim source text and the AI rewrite are stored together — never one without the other. 'bills' marks a source of individual legislative bills (AB, SB, ACA, SCA, etc.): either an official legislature website, which the bills-ingest handler crawls from the seed URL extracting one Bill record per detail page, or (sourceType=bulk_download) one table of a legislature's published database export. See opuspopuli#686. 'election_dates' marks an election calendar: an html_scrape source whose linkDiscovery walks to each election's key-dates page, read by a staticManifest into one record per page with fields name, kind, date, electionDay and registrationDeadline (and vbmRequestDeadline where the calendar states one), dates as the page writes them; the consumer checks electionDay against date and never computes a deadline. See opuspopuli#1496. 'county_statistics' marks a source of county figures: a bulk_download whose file layout is bulk.csv (keyed by FIPS, the state's row by aggregateFilter) or bulk.xlsx (keyed by county name, the state's row by excludeLabels), and whose statistics block maps its columns to metrics. Every county and the state are written for every metric, or none; an additive metric must sum to the state's row. See opuspopuli#1485.
    */
   dataType:
     | 'propositions'
@@ -291,7 +291,8 @@ export interface DataSourceConfig {
     | 'civics'
     | 'bills'
     | 'county_thresholds'
-    | 'election_dates';
+    | 'election_dates'
+    | 'county_statistics';
   /**
    * Natural language description of what to find/extract
    */
@@ -300,6 +301,70 @@ export interface DataSourceConfig {
    * Sub-category for grouping (e.g., 'Assembly', 'Senate')
    */
   category?: string;
+  /**
+   * The county figures a county_statistics source supplies (opuspopuli#1485). A new figure is an entry in metrics, never a column, a consumer branch and a GraphQL field. The file layout stays in bulk.csv or bulk.xlsx.
+   */
+  statistics?: {
+    /**
+     * What the figures describe, as the source labels it: '2020–2024 ACS 5-year', 'FY 2023–24'.
+     */
+    vintage: string;
+    /**
+     * When that vintage ends or was published, YYYY-MM-DD. Orders 'latest'.
+     */
+    asOf: string;
+    /**
+     * @minItems 1
+     */
+    metrics: [
+      {
+        /**
+         * A stable key: median_household_income, renter_share.
+         */
+        metric: string;
+        unit: 'usd' | 'percent' | 'people' | 'years' | 'count';
+        /**
+         * Header of the column holding it, for a bulk.csv source.
+         */
+        column?: string;
+        /**
+         * 0-based index of the column holding it, for a bulk.xlsx source.
+         */
+        valueColumn?: number;
+        /**
+         * Header of its margin-of-error column (ACS), for a bulk.csv source.
+         */
+        marginColumn?: string;
+        /**
+         * Counties sum to the state, so the state's row must equal their sum (default true). False for a median or a rate.
+         */
+        additive?: boolean;
+      },
+      ...{
+        /**
+         * A stable key: median_household_income, renter_share.
+         */
+        metric: string;
+        unit: 'usd' | 'percent' | 'people' | 'years' | 'count';
+        /**
+         * Header of the column holding it, for a bulk.csv source.
+         */
+        column?: string;
+        /**
+         * 0-based index of the column holding it, for a bulk.xlsx source.
+         */
+        valueColumn?: number;
+        /**
+         * Header of its margin-of-error column (ACS), for a bulk.csv source.
+         */
+        marginColumn?: string;
+        /**
+         * Counties sum to the state, so the state's row must equal their sum (default true). False for a median or a rate.
+         */
+        additive?: boolean;
+      }[]
+    ];
+  };
   /**
    * The law a figure from this source is computed under, cited where the figure is shown. A county_thresholds source that supplies the vote denominator (xlsx.sumAllValueColumns) names the statute that sets the signature requirement, so the platform cites it without carrying any region's law in its own code. See opuspopuli#1113.
    */

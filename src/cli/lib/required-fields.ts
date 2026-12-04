@@ -141,6 +141,24 @@ const FIELDS: Record<string, FieldSpec[]> = {
       warnMessage: 'usually in page text; add hint to contentGoal',
     },
   ],
+  // County figures (opuspopuli#1485): a bulk file read by column, every
+  // county plus the state's row. Nothing is inferred from a page.
+  county_statistics: [
+    {
+      name: 'metrics',
+      detection: 'manual',
+      alwaysWarn: true,
+      warnMessage:
+        'map each column to a metric in statistics.metrics; mark a median or rate additive: false',
+    },
+    {
+      name: 'stateRow',
+      detection: 'manual',
+      alwaysWarn: true,
+      warnMessage:
+        "identify the state's own row (bulk.csv.aggregateFilter or bulk.xlsx.excludeLabels) so additive figures reconcile",
+    },
+  ],
   // An election calendar (opuspopuli#1496): one record per election, read
   // from its key-dates page by a staticManifest. The deadlines are the
   // calendar's own rows, never computed from the election date.
