@@ -212,11 +212,11 @@ function groupErrors(
 ): string[] {
   const errors: string[] = [];
   for (const m of metrics) {
-    if ((m.read ?? 'total') !== 'total' && !grouped) {
-      errors.push(
-        `${at}: metric ${m.metric} reads "${m.read}", which only a grouped sheet (bulk.xlsx.groups) has`,
-      );
-    }
+    errors.push(...memberReadErrors(at, m, grouped));
+  }
+  if (grouped && metrics.some((m) => m.valueColumn === undefined)) {
+    errors.push(`${at}: a grouped sheet's metrics each name their valueColumn`);
+    return errors;
   }
   const columns = new Set(metrics.map((m) => m.valueColumn));
   if (grouped && columns.size > 1) {
@@ -225,4 +225,23 @@ function groupErrors(
     );
   }
   return errors;
+}
+
+/** A member read needs a grouped sheet, and has no state figure to add up to. */
+function memberReadErrors(
+  at: string,
+  m: MetricLike,
+  grouped: boolean,
+): string[] {
+  if ((m.read ?? 'total') === 'total') return [];
+  if (!grouped) {
+    return [
+      `${at}: metric ${m.metric} reads "${m.read}", which only a grouped sheet (bulk.xlsx.groups) has`,
+    ];
+  }
+  return m.additive === false
+    ? []
+    : [
+        `${at}: metric ${m.metric} reads "${m.read}", which has no state figure to reconcile; set additive: false`,
+      ];
 }

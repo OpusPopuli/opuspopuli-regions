@@ -265,6 +265,45 @@ describe('sourceShapeErrors: a grouped sheet (opuspopuli#1487)', () => {
     ]);
   });
 
+  it('refuses a member metric left additive', () => {
+    expect(
+      errorsFor({
+        ...GROUPED,
+        statistics: statistics([
+          { metric: 'population', unit: 'people', valueColumn: 2 },
+          {
+            metric: 'unincorporated_share',
+            unit: 'percent',
+            valueColumn: 2,
+            read: 'memberShare',
+          },
+        ]),
+      }),
+    ).toEqual([expect.stringContaining('set additive: false')]);
+  });
+
+  it("refuses a grouped sheet's metric with no valueColumn, saying so", () => {
+    expect(
+      errorsFor({
+        ...GROUPED,
+        statistics: statistics([
+          { metric: 'population', unit: 'people', column: 'POP' },
+          {
+            metric: 'unincorporated_share',
+            unit: 'percent',
+            valueColumn: 2,
+            read: 'memberShare',
+            additive: false,
+          },
+        ]),
+      }),
+    ).toEqual(
+      expect.arrayContaining([
+        expect.stringContaining('each name their valueColumn'),
+      ]),
+    );
+  });
+
   it("refuses a grouped sheet's metrics reading different columns", () => {
     expect(
       errorsFor({

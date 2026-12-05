@@ -68,12 +68,59 @@ describe("California's E-1 source against the Department of Finance's workbook",
     for (const county of counties) expect(labels).toContain(county);
   });
 
+  // Each county's own row, and the rows under it up to the next county's.
+  // A county's row is the occurrence of its name whose group adds up: San
+  // Joaquin is also a city in Fresno County, listed before the county.
+  const value = (i: number) => Number(grid[i][column]);
+  const groups = counties.map((county) => {
+    const starts = labels.flatMap((l, i) => (l === county ? [i] : []));
+    for (const start of starts) {
+      const members: number[] = [];
+      for (let i = start + 1; i < labels.length; i++) {
+        if (
+          members.length > 0 &&
+          members.reduce((a, j) => a + value(j), 0) === value(start)
+        )
+          break;
+        if (
+          members.length === 0 &&
+          counties.includes(labels[i]) &&
+          labels[i] !== county
+        )
+          break;
+        members.push(i);
+      }
+      const sum = members.reduce((a, j) => a + value(j), 0);
+      if (members.length === 0 || sum === value(start))
+        return { county, start, members };
+    }
+    return { county, start: -1, members: [] as number[] };
+  });
+
+  it("finds every county's group, and its rows add up to it", () => {
+    for (const g of groups)
+      expect([g.county, g.start >= 0]).toEqual([g.county, true]);
+    const total = groups.reduce((a, g) => a + value(g.start), 0);
+    expect(total).toBe(value(labels.indexOf(xlsx.excludeLabels[0])));
+  });
+
+  it("puts no city named for another county first in a county's list", () => {
+    // The one layout the reader can't decide (it fails loudly there), found
+    // here first, where the data lives. A county that looked empty because
+    // of it would show up as a fifth empty county below.
+    const firsts = groups
+      .filter((g) => g.members.length > 0)
+      .map((g) => ({ county: g.county, first: labels[g.members[0]] }))
+      .filter(
+        ({ county, first }) => counties.includes(first) && first !== county,
+      );
+    expect(firsts).toEqual([]);
+  });
+
   it('has a balance row for every county but the four with nothing under them', () => {
-    // A county with nothing under it is followed directly by the next county.
-    const empty = counties.filter((county) => {
-      const i = labels.indexOf(county);
-      return counties.includes(labels[i + 1]) && labels[i + 1] !== county;
-    });
+    const empty = groups
+      .filter((g) => g.members.length === 0)
+      .map((g) => g.county);
     expect(empty.sort()).toEqual([
       'Alpine',
       'Mariposa',
