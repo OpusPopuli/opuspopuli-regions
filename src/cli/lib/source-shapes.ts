@@ -272,6 +272,11 @@ function placeErrors(
       `${at}: bulk.csv names its places by exactly one of fipsColumns and countyColumn`,
     );
   }
+  if (csv?.countyColumn && csv.stateRowUrl) {
+    errors.push(
+      `${at}: stateRowUrl's row is found by FIPS, which a file keyed by countyColumn doesn't have`,
+    );
+  }
   const notCovered = s.statistics?.notCovered ?? [];
   if (notCovered.length > 0 && metrics.some((m) => m.additive !== false)) {
     errors.push(

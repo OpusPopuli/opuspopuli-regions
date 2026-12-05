@@ -13,6 +13,8 @@ interface Source {
   url: string;
   bulk: { csv: { countyColumn: string; rowFilter: Record<string, string> } };
   statistics: {
+    vintage: string;
+    asOf: string;
     notCovered: { county: string }[];
     metrics: { metric: string; column: string }[];
   };
@@ -61,9 +63,15 @@ describe("California's Controller source against the Controller's answer", () =>
     }
   });
 
-  it('answers for the fiscal year the URL and rowFilter name', () => {
+  it('answers for the fiscal year the URL, rowFilter, vintage and asOf all name', () => {
+    // A year bumped in some of these and not others would file one fiscal
+    // year's figures under another's vintage, overwriting it without a word.
     const year = csv.rowFilter.fiscal_year;
     expect(source.url).toContain(`fiscal_year%3D${year}`);
+    expect(source.statistics.asOf).toBe(`${year}-06-30`);
+    expect(source.statistics.vintage).toBe(
+      `FY ${Number(year) - 1}–${year.slice(2)}`,
+    );
     expect(rows.every((row) => row[column('fiscal_year')] === year)).toBe(true);
   });
 

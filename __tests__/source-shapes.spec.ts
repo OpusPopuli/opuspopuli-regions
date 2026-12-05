@@ -359,6 +359,25 @@ describe('sourceShapeErrors: places by name, and counties not covered (opuspopul
     );
   });
 
+  it('refuses a state row by URL on a file keyed by name', () => {
+    expect(
+      errorsFor({
+        ...BY_NAME,
+        bulk: {
+          format: 'csv',
+          csv: {
+            countyColumn: 'n',
+            stateRowUrl: 'https://data.example.gov/state.csv',
+          },
+        },
+      }),
+    ).toEqual([
+      expect.stringContaining(
+        "which a file keyed by countyColumn doesn't have",
+      ),
+    ]);
+  });
+
   it('refuses an additive metric when a county is not covered', () => {
     expect(
       errorsFor({
