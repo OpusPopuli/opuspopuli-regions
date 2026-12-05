@@ -148,9 +148,9 @@ describe('sourceShapeErrors: across sources', () => {
 });
 
 describe('sourceShapeErrors: county_thresholds', () => {
-  it('needs field and valueColumn on a csv', () => {
+  it('needs field, valueColumn and fipsColumns on a csv', () => {
     expect(errorsFor({ dataType: 'county_thresholds', bulk: CSV })).toEqual([
-      expect.stringContaining('needs field and valueColumn'),
+      expect.stringContaining('needs field, valueColumn and fipsColumns'),
     ]);
   });
 });
@@ -320,5 +320,78 @@ describe('sourceShapeErrors: a grouped sheet (opuspopuli#1487)', () => {
         ]),
       }),
     ).toEqual([expect.stringContaining('must all read one valueColumn')]);
+  });
+});
+
+describe('sourceShapeErrors: places by name, and counties not covered (opuspopuli#1488)', () => {
+  const BY_NAME = {
+    ...good,
+    bulk: { format: 'csv', csv: { countyColumn: 'entity_name' } },
+    statistics: {
+      ...statistics([
+        {
+          metric: 'total_spending',
+          unit: 'usd',
+          column: 'TOTAL',
+          additive: false,
+        },
+      ]),
+      notCovered: [{ county: 'Elm', reason: 'files as a city' }],
+    },
+  };
+
+  it('accepts a csv keyed by county name, with a county it does not cover', () => {
+    expect(errorsFor(BY_NAME)).toEqual([]);
+  });
+
+  it('refuses a csv naming its places both ways, or neither', () => {
+    const one = [
+      expect.stringContaining('exactly one of fipsColumns and countyColumn'),
+    ];
+    expect(
+      errorsFor({
+        ...BY_NAME,
+        bulk: { format: 'csv', csv: { countyColumn: 'n', fipsColumns: ['S'] } },
+      }),
+    ).toEqual(one);
+    expect(errorsFor({ ...BY_NAME, bulk: { format: 'csv', csv: {} } })).toEqual(
+      one,
+    );
+  });
+
+  it('refuses a state row by URL on a file keyed by name', () => {
+    expect(
+      errorsFor({
+        ...BY_NAME,
+        bulk: {
+          format: 'csv',
+          csv: {
+            countyColumn: 'n',
+            stateRowUrl: 'https://data.example.gov/state.csv',
+          },
+        },
+      }),
+    ).toEqual([
+      expect.stringContaining(
+        "which a file keyed by countyColumn doesn't have",
+      ),
+    ]);
+  });
+
+  it('refuses an additive metric when a county is not covered', () => {
+    expect(
+      errorsFor({
+        ...BY_NAME,
+        bulk: {
+          format: 'csv',
+          csv: { countyColumn: 'n', aggregateFilter: { n: 'Total' } },
+        },
+        statistics: { ...BY_NAME.statistics, metrics: [POP_CSV] },
+      }),
+    ).toEqual([
+      expect.stringContaining(
+        "notCovered counties can't reconcile an additive metric",
+      ),
+    ]);
   });
 });

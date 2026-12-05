@@ -24,6 +24,10 @@
  *   sheet (`bulk.xlsx.groups`, opuspopuli#1487), and a grouped sheet's
  *   metrics all read one value column.
  *
+ * - A csv names its places one way: `fipsColumns` or `countyColumn`
+ *   (opuspopuli#1488). A source with `notCovered` counties can't have an
+ *   additive metric: the state's total includes the county it leaves out.
+ *
  * Each is a mistake the sync would otherwise find only when it runs.
  */
 interface MetricLike {
@@ -50,10 +54,16 @@ interface SourceLike {
       valueColumn?: string;
       aggregateFilter?: Record<string, string>;
       stateRowUrl?: string;
+      fipsColumns?: string[];
+      countyColumn?: string;
     };
     xlsx?: { excludeLabels?: string[]; groups?: unknown };
   };
-  statistics?: { vintage?: string; metrics?: MetricLike[] };
+  statistics?: {
+    vintage?: string;
+    metrics?: MetricLike[];
+    notCovered?: { county?: string }[];
+  };
 }
 
 /** One message per source missing what its dataType needs. */
@@ -95,9 +105,11 @@ function repeatedAcrossSources(sources: SourceLike[]): string[] {
 function thresholdErrors(s: SourceLike): string[] {
   const csv = s.bulk?.csv;
   if (s.dataType !== 'county_thresholds' || !csv) return [];
-  return !csv.field || !csv.valueColumn
+  // Thresholds read by FIPS only (#1131): the countyColumn statistics have
+  // isn't one of their layouts.
+  return !csv.field || !csv.valueColumn || !csv.fipsColumns
     ? [
-        `county_thresholds source ${s.url}: bulk.csv needs field and valueColumn`,
+        `county_thresholds source ${s.url}: bulk.csv needs field, valueColumn and fipsColumns`,
       ]
     : [];
 }
@@ -136,6 +148,7 @@ function statisticsErrors(s: SourceLike): string[] {
   const metrics = s.statistics.metrics ?? [];
   errors.push(...metricErrors(at, metrics, csv ? 'csv' : 'xlsx'));
   errors.push(...groupErrors(at, metrics, Boolean(xlsx?.groups)));
+  errors.push(...placeErrors(at, s, metrics));
   const stateRow = csv
     ? Object.keys(csv.aggregateFilter ?? {}).length > 0 ||
       Boolean(csv.stateRowUrl)
@@ -244,4 +257,31 @@ function memberReadErrors(
     : [
         `${at}: metric ${m.metric} reads "${m.read}", which has no state figure to reconcile; set additive: false`,
       ];
+}
+
+/** One way of naming places, and no reconciling a total with a county left out. */
+function placeErrors(
+  at: string,
+  s: SourceLike,
+  metrics: MetricLike[],
+): string[] {
+  const errors: string[] = [];
+  const csv = s.bulk?.csv;
+  if (csv && Boolean(csv.fipsColumns) === Boolean(csv.countyColumn)) {
+    errors.push(
+      `${at}: bulk.csv names its places by exactly one of fipsColumns and countyColumn`,
+    );
+  }
+  if (csv?.countyColumn && csv.stateRowUrl) {
+    errors.push(
+      `${at}: stateRowUrl's row is found by FIPS, which a file keyed by countyColumn doesn't have`,
+    );
+  }
+  const notCovered = s.statistics?.notCovered ?? [];
+  if (notCovered.length > 0 && metrics.some((m) => m.additive !== false)) {
+    errors.push(
+      `${at}: a source with notCovered counties can't reconcile an additive metric, since the state's total includes them; set additive: false`,
+    );
+  }
+  return errors;
 }
