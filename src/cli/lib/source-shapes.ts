@@ -14,13 +14,21 @@
  *   `excludeLabels`), since that row is what the counties must sum to. A
  *   metric and vintage come from one source in the region.
  *
+ * - An `api` county_statistics source (the Census Data API, opuspopuli#1486)
+ *   answers a JSON grid: `bulk.format: json`, read through `bulk.csv`. A key
+ *   named by `apiKeyEnvVar` needs `apiKeyHeader`, the parameter it goes in.
+ *   Its state row can come from `stateRowUrl`. A metric that sums `columns`
+ *   gives one margin column per value column, or none.
+ *
  * Each is a mistake the sync would otherwise find only when it runs.
  */
 interface MetricLike {
   metric?: string;
   column?: string;
+  columns?: string[];
   valueColumn?: number;
   marginColumn?: string;
+  marginColumns?: string[];
   additive?: boolean;
 }
 
@@ -29,11 +37,14 @@ interface SourceLike {
   dataType?: string;
   sourceType?: string;
   category?: string;
+  api?: { apiKeyEnvVar?: string; apiKeyHeader?: string };
   bulk?: {
+    format?: string;
     csv?: {
       field?: string;
       valueColumn?: string;
       aggregateFilter?: Record<string, string>;
+      stateRowUrl?: string;
     };
     xlsx?: { excludeLabels?: string[] };
   };
@@ -104,12 +115,14 @@ function statisticsErrors(s: SourceLike): string[] {
   }
   const csv = s.bulk?.csv;
   const xlsx = s.bulk?.xlsx;
-  if (s.sourceType !== 'bulk_download' || Boolean(csv) === Boolean(xlsx)) {
+  const kinds = ['bulk_download', 'api'];
+  if (!kinds.includes(s.sourceType ?? '') || Boolean(csv) === Boolean(xlsx)) {
     errors.push(
-      `${at}: must be a bulk_download with exactly one of bulk.csv or bulk.xlsx`,
+      `${at}: must be a bulk_download or api with exactly one of bulk.csv or bulk.xlsx`,
     );
     return errors;
   }
+  errors.push(...apiErrors(at, s));
   if (csv && (csv.field || csv.valueColumn)) {
     errors.push(
       `${at}: bulk.csv field and valueColumn are county_thresholds'; name each metric's column instead`,
@@ -118,11 +131,28 @@ function statisticsErrors(s: SourceLike): string[] {
   const metrics = s.statistics.metrics ?? [];
   errors.push(...metricErrors(at, metrics, csv ? 'csv' : 'xlsx'));
   const stateRow = csv
-    ? Object.keys(csv.aggregateFilter ?? {}).length > 0
+    ? Object.keys(csv.aggregateFilter ?? {}).length > 0 ||
+      Boolean(csv.stateRowUrl)
     : (xlsx?.excludeLabels ?? []).length > 0;
   if (!stateRow && metrics.some((m) => m.additive !== false)) {
     errors.push(
-      `${at}: an additive metric needs the state's row identified (${csv ? 'bulk.csv.aggregateFilter' : 'bulk.xlsx.excludeLabels'}) to reconcile against, or additive: false`,
+      `${at}: an additive metric needs the state's row identified (${csv ? 'bulk.csv.aggregateFilter or stateRowUrl' : 'bulk.xlsx.excludeLabels'}) to reconcile against, or additive: false`,
+    );
+  }
+  return errors;
+}
+
+/** An api source answers a JSON grid, and a key needs its parameter. */
+function apiErrors(at: string, s: SourceLike): string[] {
+  const errors: string[] = [];
+  if (s.sourceType === 'api' && (s.bulk?.format !== 'json' || !s.bulk.csv)) {
+    errors.push(
+      `${at}: an api source answers a JSON grid; set bulk.format json and read it through bulk.csv`,
+    );
+  }
+  if (s.api?.apiKeyEnvVar && !s.api.apiKeyHeader) {
+    errors.push(
+      `${at}: api.apiKeyEnvVar needs api.apiKeyHeader, the query parameter the key goes in`,
     );
   }
   return errors;
@@ -143,15 +173,27 @@ function metricErrors(
     if (m.metric) seen.add(m.metric);
     const ok =
       format === 'csv'
-        ? Boolean(m.column) && m.valueColumn === undefined
-        : m.valueColumn !== undefined && !m.column && !m.marginColumn;
+        ? csvMetricOk(m)
+        : m.valueColumn !== undefined &&
+          !m.column &&
+          !m.columns &&
+          !m.marginColumn &&
+          !m.marginColumns;
     if (!ok) {
       errors.push(
         format === 'csv'
-          ? `${at}: metric ${m.metric} in a csv names its column (and marginColumn), not valueColumn`
+          ? `${at}: metric ${m.metric} in a csv names its column (and marginColumn), or columns to sum (and one marginColumn each), not valueColumn`
           : `${at}: metric ${m.metric} in an xlsx names its valueColumn, not column or marginColumn`,
       );
     }
   }
   return errors;
+}
+
+/** One column (with its margin) or several to sum (with one margin each). */
+function csvMetricOk(m: MetricLike): boolean {
+  if (m.valueColumn !== undefined) return false;
+  if (m.column) return !m.columns && !m.marginColumns;
+  if (!m.columns || m.marginColumn) return false;
+  return !m.marginColumns || m.marginColumns.length === m.columns.length;
 }

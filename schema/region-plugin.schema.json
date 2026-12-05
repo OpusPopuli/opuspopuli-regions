@@ -408,6 +408,18 @@
                     "minLength": 1,
                     "description": "Header of its margin-of-error column (ACS), for a bulk.csv source."
                   },
+                  "columns": {
+                    "type": "array",
+                    "items": { "type": "string", "minLength": 1 },
+                    "minItems": 2,
+                    "description": "Headers whose sum is the figure, in place of column: renters paying 30% or more of income are the 30-34.9% share plus the 35%-or-more share (opuspopuli#1486)."
+                  },
+                  "marginColumns": {
+                    "type": "array",
+                    "items": { "type": "string", "minLength": 1 },
+                    "minItems": 2,
+                    "description": "The margin columns of columns, one each, in the same order; combined as the square root of the sum of their squares (the ACS handbook's formula for a sum)."
+                  },
                   "additive": {
                     "type": "boolean",
                     "description": "Counties sum to the state, so the state's row must equal their sum (default true). False for a median or a rate."
@@ -687,8 +699,8 @@
       "properties": {
         "format": {
           "type": "string",
-          "enum": ["tsv", "csv", "zip_tsv", "zip_csv", "xlsx"],
-          "description": "File format"
+          "enum": ["tsv", "csv", "zip_tsv", "zip_csv", "xlsx", "json"],
+          "description": "File format. json is a JSON array of rows, header first, as the Census Data API answers; read through the csv layout by a domain handler (opuspopuli#1486)."
         },
         "filePattern": {
           "type": "string",
@@ -802,6 +814,19 @@
               "additionalProperties": { "type": "string" },
               "description": "Identifies the publisher's own total row, so the members can be reconciled against it before it is excluded. California's 58 counties sum to 39,431,263 and so does the state row; a mismatch means rowFilter kept the wrong rows and the load aborts."
             },
+            "stateRowUrl": {
+              "type": "string",
+              "format": "uri",
+              "pattern": "^https://",
+              "description": "Where the state's own row is published when it isn't in the same file: the Census Data API answers a state's counties and the state in two calls. Read with the same layout; it must hold one row, whose FIPS columns name the state (opuspopuli#1486)."
+            },
+            "nullTokens": {
+              "type": "array",
+              "items": { "type": "string", "minLength": 1 },
+              "minItems": 1,
+              "uniqueItems": true,
+              "description": "Cells meaning the publisher has no figure, e.g. the ACS's -666666666. An estimate reading one is absent for that place; a margin reading one is stored as no margin. Matched exactly; a negative cell not listed fails the sync, since no figure can be negative."
+            },
             "asOf": {
               "type": "string",
               "format": "date",
@@ -870,7 +895,7 @@
         },
         "apiKeyHeader": {
           "type": "string",
-          "description": "Header name for the API key"
+          "description": "Query parameter carrying the API key: FEC's api_key, the Census's key. Sent in the URL despite the name, as both APIs require."
         },
         "pagination": {
           "$ref": "#/definitions/ApiPaginationConfig"

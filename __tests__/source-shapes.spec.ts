@@ -154,3 +154,76 @@ describe('sourceShapeErrors: county_thresholds', () => {
     ]);
   });
 });
+
+describe('sourceShapeErrors: an api county_statistics source (opuspopuli#1486)', () => {
+  const API = {
+    ...good,
+    sourceType: 'api',
+    api: { apiKeyEnvVar: 'EXAMPLE_KEY', apiKeyHeader: 'key' },
+    bulk: {
+      format: 'json',
+      csv: {
+        fipsColumns: ['state', 'county'],
+        stateRowUrl: 'https://api.example.gov/data?for=state:98',
+        nullTokens: ['-666666666'],
+      },
+    },
+    statistics: statistics([
+      {
+        metric: 'median_rent',
+        unit: 'usd',
+        column: 'RENT',
+        marginColumn: 'RENT_M',
+        additive: false,
+      },
+      {
+        metric: 'rent_burden',
+        unit: 'percent',
+        columns: ['B30', 'B35'],
+        marginColumns: ['B30_M', 'B35_M'],
+        additive: false,
+      },
+    ]),
+  };
+
+  it('accepts a JSON grid, its key parameter, a summed metric and a state row by URL', () => {
+    expect(errorsFor(API)).toEqual([]);
+  });
+
+  it('needs a JSON grid read through bulk.csv', () => {
+    expect(errorsFor({ ...API, bulk: { ...API.bulk, format: 'csv' } })).toEqual(
+      [expect.stringContaining('an api source answers a JSON grid')],
+    );
+  });
+
+  it('needs the parameter a key goes in', () => {
+    expect(errorsFor({ ...API, api: { apiKeyEnvVar: 'EXAMPLE_KEY' } })).toEqual(
+      [expect.stringContaining('needs api.apiKeyHeader')],
+    );
+  });
+
+  it('accepts stateRowUrl as the state row an additive metric reconciles against', () => {
+    expect(errorsFor({ ...API, statistics: statistics([POP_CSV]) })).toEqual(
+      [],
+    );
+  });
+
+  it('refuses a sum with a single margin, or a margin per column that does not match', () => {
+    const sum = (m: Record<string, unknown>) =>
+      errorsFor({
+        ...API,
+        statistics: statistics([
+          { metric: 'rent_burden', unit: 'percent', additive: false, ...m },
+        ]),
+      });
+    const bad = [expect.stringContaining('or columns to sum')];
+    expect(sum({ columns: ['B30', 'B35'], marginColumn: 'B30_M' })).toEqual(
+      bad,
+    );
+    expect(sum({ columns: ['B30', 'B35'], marginColumns: ['B30_M'] })).toEqual(
+      bad,
+    );
+    expect(sum({ column: 'B30', columns: ['B30', 'B35'] })).toEqual(bad);
+    expect(sum({ columns: ['B30', 'B35'] })).toEqual([]);
+  });
+});

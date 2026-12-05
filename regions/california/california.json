@@ -205,6 +205,137 @@
         ]
       },
       {
+        "url": "https://api.census.gov/data/2024/acs/acs5?get=NAME,B19013_001E,B19013_001M,B01002_001E,B01002_001M,B25064_001E,B25064_001M&for=county:*&in=state:06",
+        "dataType": "county_statistics",
+        "syncCadence": "0 4 15 12 *",
+        "sourceType": "api",
+        "contentGoal": "Median household income, median age and median gross rent for every county and the state, from the ACS 5-year detailed tables",
+        "category": "U.S. Census Bureau, American Community Survey 2020–2024",
+        "api": {
+          "apiKeyEnvVar": "CENSUS_API_KEY",
+          "apiKeyHeader": "key"
+        },
+        "bulk": {
+          "format": "json",
+          "csv": {
+            "fipsColumns": ["state", "county"],
+            "nameColumn": "NAME",
+            "stateRowUrl": "https://api.census.gov/data/2024/acs/acs5?get=NAME,B19013_001E,B19013_001M,B01002_001E,B01002_001M,B25064_001E,B25064_001M&for=state:06",
+            "nullTokens": [
+              "-999999999",
+              "-888888888",
+              "-666666666",
+              "-555555555",
+              "-333333333",
+              "-222222222"
+            ]
+          }
+        },
+        "statistics": {
+          "vintage": "2020–2024 ACS 5-year",
+          "asOf": "2024-12-31",
+          "metrics": [
+            {
+              "metric": "median_household_income",
+              "unit": "usd",
+              "column": "B19013_001E",
+              "marginColumn": "B19013_001M",
+              "additive": false
+            },
+            {
+              "metric": "median_age",
+              "unit": "years",
+              "column": "B01002_001E",
+              "marginColumn": "B01002_001M",
+              "additive": false
+            },
+            {
+              "metric": "median_gross_rent",
+              "unit": "usd",
+              "column": "B25064_001E",
+              "marginColumn": "B25064_001M",
+              "additive": false
+            }
+          ]
+        },
+        "hints": [
+          "The Census Data API refuses keyless calls: CENSUS_API_KEY comes from Vault and is sent as the key parameter",
+          "Terms: the figures are public domain, and the API's terms of service require the notice \"This product uses the Census Bureau Data API but is not endorsed or certified by the Census Bureau.\" wherever they are shown",
+          "The counties and the state come from two calls; stateRowUrl is the state's own row, shown beside each county's figure",
+          "nullTokens are the ACS's annotation codes: an estimate reading one is not published for that county (Alpine's and Sierra's median gross rent, too few renters sampled), and a margin reading one is shown without a margin",
+          "A new release (2021–2025 is due December 2026) is a new vintage: update the year in both URLs, vintage and asOf; the earlier vintage's rows are kept"
+        ]
+      },
+      {
+        "url": "https://api.census.gov/data/2024/acs/acs5/profile?get=NAME,DP02_0114PE,DP02_0114PM,DP03_0128PE,DP03_0128PM,DP04_0047PE,DP04_0047PM,DP04_0141PE,DP04_0141PM,DP04_0142PE,DP04_0142PM&for=county:*&in=state:06",
+        "dataType": "county_statistics",
+        "syncCadence": "0 4 15 12 *",
+        "sourceType": "api",
+        "contentGoal": "Shares of residents speaking a language other than English at home and below the poverty line, and of households renting and paying 30% or more of income in rent, for every county and the state, from the ACS 5-year data profiles",
+        "category": "U.S. Census Bureau, American Community Survey 2020–2024",
+        "api": {
+          "apiKeyEnvVar": "CENSUS_API_KEY",
+          "apiKeyHeader": "key"
+        },
+        "bulk": {
+          "format": "json",
+          "csv": {
+            "fipsColumns": ["state", "county"],
+            "nameColumn": "NAME",
+            "stateRowUrl": "https://api.census.gov/data/2024/acs/acs5/profile?get=NAME,DP02_0114PE,DP02_0114PM,DP03_0128PE,DP03_0128PM,DP04_0047PE,DP04_0047PM,DP04_0141PE,DP04_0141PM,DP04_0142PE,DP04_0142PM&for=state:06",
+            "nullTokens": [
+              "-999999999",
+              "-888888888",
+              "-666666666",
+              "-555555555",
+              "-333333333",
+              "-222222222"
+            ]
+          }
+        },
+        "statistics": {
+          "vintage": "2020–2024 ACS 5-year",
+          "asOf": "2024-12-31",
+          "metrics": [
+            {
+              "metric": "language_other_than_english",
+              "unit": "percent",
+              "column": "DP02_0114PE",
+              "marginColumn": "DP02_0114PM",
+              "additive": false
+            },
+            {
+              "metric": "poverty_rate",
+              "unit": "percent",
+              "column": "DP03_0128PE",
+              "marginColumn": "DP03_0128PM",
+              "additive": false
+            },
+            {
+              "metric": "renter_share",
+              "unit": "percent",
+              "column": "DP04_0047PE",
+              "marginColumn": "DP04_0047PM",
+              "additive": false
+            },
+            {
+              "metric": "rent_burden",
+              "unit": "percent",
+              "columns": ["DP04_0141PE", "DP04_0142PE"],
+              "marginColumns": ["DP04_0141PM", "DP04_0142PM"],
+              "additive": false
+            }
+          ]
+        },
+        "hints": [
+          "The Census Data API refuses keyless calls: CENSUS_API_KEY comes from Vault and is sent as the key parameter",
+          "Terms: the figures are public domain, and the API's terms of service require the notice \"This product uses the Census Bureau Data API but is not endorsed or certified by the Census Bureau.\" wherever they are shown",
+          "The counties and the state come from two calls; stateRowUrl is the state's own row, shown beside each county's figure",
+          "nullTokens are the ACS's annotation codes: an estimate reading one is not published for that county (Alpine's and Sierra's median gross rent, too few renters sampled), and a margin reading one is shown without a margin",
+          "A new release (2021–2025 is due December 2026) is a new vintage: update the year in both URLs, vintage and asOf; the earlier vintage's rows are kept"
+        ]
+      },
+      {
         "url": "https://elections.cdn.sos.ca.gov/sov/2022-general/sov/19-governor.xlsx",
         "dataType": "county_thresholds",
         "syncCadence": "0 4 15 * *",

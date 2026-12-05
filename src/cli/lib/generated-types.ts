@@ -20,9 +20,9 @@ export type BulkDownloadConfig = {
   [k: string]: any;
 } & {
   /**
-   * File format
+   * File format. json is a JSON array of rows, header first, as the Census Data API answers; read through the csv layout by a domain handler (opuspopuli#1486).
    */
-  format: 'tsv' | 'csv' | 'zip_tsv' | 'zip_csv' | 'xlsx';
+  format: 'tsv' | 'csv' | 'zip_tsv' | 'zip_csv' | 'xlsx' | 'json';
   /**
    * For ZIP archives: path/glob of target file(s) within the ZIP
    */
@@ -122,6 +122,16 @@ export type BulkDownloadConfig = {
     aggregateFilter?: {
       [k: string]: string;
     };
+    /**
+     * Where the state's own row is published when it isn't in the same file: the Census Data API answers a state's counties and the state in two calls. Read with the same layout; it must hold one row, whose FIPS columns name the state (opuspopuli#1486).
+     */
+    stateRowUrl?: string;
+    /**
+     * Cells meaning the publisher has no figure, e.g. the ACS's -666666666. An estimate reading one is absent for that place; a margin reading one is stored as no margin. Matched exactly; a negative cell not listed fails the sync, since no figure can be negative.
+     *
+     * @minItems 1
+     */
+    nullTokens?: [string, ...string[]];
     /**
      * Publication date of the figures, ISO YYYY-MM-DD.
      */
@@ -336,6 +346,18 @@ export interface DataSourceConfig {
          */
         marginColumn?: string;
         /**
+         * Headers whose sum is the figure, in place of column: renters paying 30% or more of income are the 30-34.9% share plus the 35%-or-more share (opuspopuli#1486).
+         *
+         * @minItems 2
+         */
+        columns?: [string, string, ...string[]];
+        /**
+         * The margin columns of columns, one each, in the same order; combined as the square root of the sum of their squares (the ACS handbook's formula for a sum).
+         *
+         * @minItems 2
+         */
+        marginColumns?: [string, string, ...string[]];
+        /**
          * Counties sum to the state, so the state's row must equal their sum (default true). False for a median or a rate.
          */
         additive?: boolean;
@@ -358,6 +380,18 @@ export interface DataSourceConfig {
          * Header of its margin-of-error column (ACS), for a bulk.csv source.
          */
         marginColumn?: string;
+        /**
+         * Headers whose sum is the figure, in place of column: renters paying 30% or more of income are the 30-34.9% share plus the 35%-or-more share (opuspopuli#1486).
+         *
+         * @minItems 2
+         */
+        columns?: [string, string, ...string[]];
+        /**
+         * The margin columns of columns, one each, in the same order; combined as the square root of the sum of their squares (the ACS handbook's formula for a sum).
+         *
+         * @minItems 2
+         */
+        marginColumns?: [string, string, ...string[]];
         /**
          * Counties sum to the state, so the state's row must equal their sum (default true). False for a median or a rate.
          */
@@ -510,7 +544,7 @@ export interface ApiSourceConfig {
    */
   apiKeyEnvVar?: string;
   /**
-   * Header name for the API key
+   * Query parameter carrying the API key: FEC's api_key, the Census's key. Sent in the URL despite the name, as both APIs require.
    */
   apiKeyHeader?: string;
   pagination?: ApiPaginationConfig;
