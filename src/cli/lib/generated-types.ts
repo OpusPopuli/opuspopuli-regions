@@ -326,78 +326,7 @@ export interface DataSourceConfig {
     /**
      * @minItems 1
      */
-    metrics: [
-      {
-        /**
-         * A stable key: median_household_income, renter_share.
-         */
-        metric: string;
-        unit: 'usd' | 'percent' | 'people' | 'years' | 'count';
-        /**
-         * Header of the column holding it, for a bulk.csv source.
-         */
-        column?: string;
-        /**
-         * 0-based index of the column holding it, for a bulk.xlsx source.
-         */
-        valueColumn?: number;
-        /**
-         * Header of its margin-of-error column (ACS), for a bulk.csv source.
-         */
-        marginColumn?: string;
-        /**
-         * Headers whose sum is the figure, in place of column: renters paying 30% or more of income are the 30-34.9% share plus the 35%-or-more share (opuspopuli#1486).
-         *
-         * @minItems 2
-         */
-        columns?: [string, string, ...string[]];
-        /**
-         * The margin columns of columns, one each, in the same order; combined as the square root of the sum of their squares (the ACS handbook's formula for a sum).
-         *
-         * @minItems 2
-         */
-        marginColumns?: [string, string, ...string[]];
-        /**
-         * Counties sum to the state, so the state's row must equal their sum (default true). False for a median or a rate.
-         */
-        additive?: boolean;
-      },
-      ...{
-        /**
-         * A stable key: median_household_income, renter_share.
-         */
-        metric: string;
-        unit: 'usd' | 'percent' | 'people' | 'years' | 'count';
-        /**
-         * Header of the column holding it, for a bulk.csv source.
-         */
-        column?: string;
-        /**
-         * 0-based index of the column holding it, for a bulk.xlsx source.
-         */
-        valueColumn?: number;
-        /**
-         * Header of its margin-of-error column (ACS), for a bulk.csv source.
-         */
-        marginColumn?: string;
-        /**
-         * Headers whose sum is the figure, in place of column: renters paying 30% or more of income are the 30-34.9% share plus the 35%-or-more share (opuspopuli#1486).
-         *
-         * @minItems 2
-         */
-        columns?: [string, string, ...string[]];
-        /**
-         * The margin columns of columns, one each, in the same order; combined as the square root of the sum of their squares (the ACS handbook's formula for a sum).
-         *
-         * @minItems 2
-         */
-        marginColumns?: [string, string, ...string[]];
-        /**
-         * Counties sum to the state, so the state's row must equal their sum (default true). False for a median or a rate.
-         */
-        additive?: boolean;
-      }[]
-    ];
+    metrics: [StatisticMetricConfig, ...StatisticMetricConfig[]];
   };
   /**
    * The law a figure from this source is computed under, cited where the figure is shown. A county_thresholds source that supplies the vote denominator (xlsx.sumAllValueColumns) names the statute that sets the signature requirement, so the platform cites it without carrying any region's law in its own code. See opuspopuli#1113.
@@ -533,6 +462,41 @@ export interface DataSourceConfig {
    * Per-source override for the LLM provider request timeout (milliseconds). Useful when a single source legitimately runs much longer than the platform-wide default — civics-glossary extraction on qwen3.5:9b can take 15-20 min, while bio gen finishes in 2 min on the same hardware. Overrides the provider's constructor-configured default.
    */
   llmRequestTimeoutMs?: number;
+}
+export interface StatisticMetricConfig {
+  /**
+   * A stable key: median_household_income, renter_share.
+   */
+  metric: string;
+  unit: 'usd' | 'percent' | 'people' | 'years' | 'count';
+  /**
+   * Header of the column holding it, for a bulk.csv source.
+   */
+  column?: string;
+  /**
+   * 0-based index of the column holding it, for a bulk.xlsx source.
+   */
+  valueColumn?: number;
+  /**
+   * Header of its margin-of-error column (ACS), for a bulk.csv source.
+   */
+  marginColumn?: string;
+  /**
+   * Headers whose sum is the figure, in place of column: renters paying 30% or more of income are the 30-34.9% share plus the 35%-or-more share (opuspopuli#1486).
+   *
+   * @minItems 2
+   */
+  columns?: [string, string, ...string[]];
+  /**
+   * The margin columns of columns, one each, in the same order; combined as the square root of the sum of their squares (the ACS handbook's formula for a sum).
+   *
+   * @minItems 2
+   */
+  marginColumns?: [string, string, ...string[]];
+  /**
+   * Counties sum to the state, so the state's row must equal their sum (default true). False for a median or a rate.
+   */
+  additive?: boolean;
 }
 export interface ApiSourceConfig {
   /**
