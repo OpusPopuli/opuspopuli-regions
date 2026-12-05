@@ -390,6 +390,55 @@
         ]
       },
       {
+        "url": "https://bythenumbers.sco.ca.gov/resource/miui-wb29.csv?$where=fiscal_year%3D2024&$order=entity_name&$limit=100",
+        "dataType": "county_statistics",
+        "syncCadence": "0 4 1 * *",
+        "sourceType": "bulk_download",
+        "contentGoal": "What each county government spends in a year, in total and per resident, by the State Controller's own definition",
+        "category": "California State Controller, County Financial Transactions",
+        "bulk": {
+          "format": "csv",
+          "csv": {
+            "countyColumn": "entity_name",
+            "rowFilter": {
+              "fiscal_year": "2024"
+            }
+          }
+        },
+        "statistics": {
+          "vintage": "FY 2023–24",
+          "asOf": "2024-06-30",
+          "notCovered": [
+            {
+              "county": "San Francisco",
+              "reason": "San Francisco is a consolidated city and county, and reports its finances to the State Controller as a city, so the Controller's county figures don't include it"
+            }
+          ],
+          "metrics": [
+            {
+              "metric": "total_spending",
+              "unit": "usd",
+              "column": "total_expenditures",
+              "additive": false
+            },
+            {
+              "metric": "spending_per_resident",
+              "unit": "usd",
+              "column": "expenditures_per_capita",
+              "additive": false
+            }
+          ]
+        },
+        "hints": [
+          "The Controller's County Expenditures Per Capita dataset (miui-wb29) on its By the Numbers open-data portal: one row per county per fiscal year, with its total expenditures, estimated population and expenditures per capita",
+          "fiscal_year 2024 is FY 2023–24, the latest the dataset has: counties report about two years behind, so the fiscal year is shown beside every figure",
+          "San Francisco reports to the Controller as a city, so the dataset has 57 counties; notCovered says so, and the other 57 are required",
+          "Not additive: the dataset has no state row to reconcile against. The fixture test checks the Controller's own arithmetic instead: per capita is the total over the population, row by row",
+          "Terms: public domain (the dataset's license on bythenumbers.sco.ca.gov)",
+          "A new fiscal year is a new vintage: update fiscal_year in the URL and rowFilter, vintage and asOf; the earlier year's rows are kept"
+        ]
+      },
+      {
         "url": "https://elections.cdn.sos.ca.gov/sov/2022-general/sov/19-governor.xlsx",
         "dataType": "county_thresholds",
         "syncCadence": "0 4 15 * *",

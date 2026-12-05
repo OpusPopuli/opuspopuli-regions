@@ -101,7 +101,11 @@ export type BulkDownloadConfig = {
      *
      * @minItems 1
      */
-    fipsColumns: [string, ...string[]];
+    fipsColumns?: [string, ...string[]];
+    /**
+     * Column naming the county, for a file with no FIPS code, matched the way a spreadsheet's labels are ("Nevada" is Nevada County). Exactly one of this and fipsColumns names the rows; a name that matches no county fails the sync (opuspopuli#1488).
+     */
+    countyColumn?: string;
     /**
      * Column holding the display name. Used in errors, never as the key.
      */
@@ -340,6 +344,21 @@ export interface DataSourceConfig {
      * When that vintage ends or was published, YYYY-MM-DD. Orders 'latest'.
      */
     asOf: string;
+    /**
+     * Counties this source doesn't report, and why: the State Controller files San Francisco's finances as a city's (opuspopuli#1488). The sync requires every other county, writes no figure for these, and refuses one that turns up after all.
+     *
+     * @minItems 1
+     */
+    notCovered?: [
+      {
+        county: string;
+        reason: string;
+      },
+      ...{
+        county: string;
+        reason: string;
+      }[]
+    ];
     /**
      * @minItems 1
      */
