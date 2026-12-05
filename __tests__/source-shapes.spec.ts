@@ -227,3 +227,59 @@ describe('sourceShapeErrors: an api county_statistics source (opuspopuli#1486)',
     expect(sum({ columns: ['B30', 'B35'] })).toEqual([]);
   });
 });
+
+describe('sourceShapeErrors: a grouped sheet (opuspopuli#1487)', () => {
+  const GROUPED = {
+    ...good,
+    bulk: {
+      format: 'xlsx',
+      xlsx: {
+        excludeLabels: ['Example State'],
+        groups: { memberLabel: 'Unincorporated', whenNoMembers: 'total' },
+      },
+    },
+    statistics: statistics([
+      { metric: 'population', unit: 'people', valueColumn: 2 },
+      {
+        metric: 'unincorporated_share',
+        unit: 'percent',
+        valueColumn: 2,
+        read: 'memberShare',
+        additive: false,
+      },
+    ]),
+  };
+
+  it('accepts member metrics on a grouped sheet', () => {
+    expect(errorsFor(GROUPED)).toEqual([]);
+  });
+
+  it('refuses a member metric on a sheet that is not grouped', () => {
+    expect(
+      errorsFor({
+        ...GROUPED,
+        bulk: { format: 'xlsx', xlsx: { excludeLabels: ['Example State'] } },
+      }),
+    ).toEqual([
+      expect.stringContaining('only a grouped sheet (bulk.xlsx.groups) has'),
+    ]);
+  });
+
+  it("refuses a grouped sheet's metrics reading different columns", () => {
+    expect(
+      errorsFor({
+        ...GROUPED,
+        statistics: statistics([
+          { metric: 'population', unit: 'people', valueColumn: 2 },
+          {
+            metric: 'unincorporated_share',
+            unit: 'percent',
+            valueColumn: 1,
+            read: 'memberShare',
+            additive: false,
+          },
+        ]),
+      }),
+    ).toEqual([expect.stringContaining('must all read one valueColumn')]);
+  });
+});

@@ -20,6 +20,10 @@
  *   Its state row can come from `stateRowUrl`. A metric that sums `columns`
  *   gives one margin column per value column, or none.
  *
+ * - A metric that reads a group's `member` or `memberShare` needs a grouped
+ *   sheet (`bulk.xlsx.groups`, opuspopuli#1487), and a grouped sheet's
+ *   metrics all read one value column.
+ *
  * Each is a mistake the sync would otherwise find only when it runs.
  */
 interface MetricLike {
@@ -30,6 +34,7 @@ interface MetricLike {
   marginColumn?: string;
   marginColumns?: string[];
   additive?: boolean;
+  read?: string;
 }
 
 interface SourceLike {
@@ -46,7 +51,7 @@ interface SourceLike {
       aggregateFilter?: Record<string, string>;
       stateRowUrl?: string;
     };
-    xlsx?: { excludeLabels?: string[] };
+    xlsx?: { excludeLabels?: string[]; groups?: unknown };
   };
   statistics?: { vintage?: string; metrics?: MetricLike[] };
 }
@@ -130,6 +135,7 @@ function statisticsErrors(s: SourceLike): string[] {
   }
   const metrics = s.statistics.metrics ?? [];
   errors.push(...metricErrors(at, metrics, csv ? 'csv' : 'xlsx'));
+  errors.push(...groupErrors(at, metrics, Boolean(xlsx?.groups)));
   const stateRow = csv
     ? Object.keys(csv.aggregateFilter ?? {}).length > 0 ||
       Boolean(csv.stateRowUrl)
@@ -196,4 +202,27 @@ function csvMetricOk(m: MetricLike): boolean {
   if (m.column) return !m.columns && !m.marginColumns;
   if (!m.columns || m.marginColumn) return false;
   return !m.marginColumns || m.marginColumns.length === m.columns.length;
+}
+
+/** Member metrics need a grouped sheet; a grouped sheet reads one column. */
+function groupErrors(
+  at: string,
+  metrics: MetricLike[],
+  grouped: boolean,
+): string[] {
+  const errors: string[] = [];
+  for (const m of metrics) {
+    if ((m.read ?? 'total') !== 'total' && !grouped) {
+      errors.push(
+        `${at}: metric ${m.metric} reads "${m.read}", which only a grouped sheet (bulk.xlsx.groups) has`,
+      );
+    }
+  }
+  const columns = new Set(metrics.map((m) => m.valueColumn));
+  if (grouped && columns.size > 1) {
+    errors.push(
+      `${at}: a grouped sheet's metrics must all read one valueColumn`,
+    );
+  }
+  return errors;
 }

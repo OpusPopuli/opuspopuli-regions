@@ -32,8 +32,11 @@ const config = JSON.parse(
     'utf8',
   ),
 ) as { config: { dataSources: Source[] } };
+// The Census's sources: California has other county_statistics sources too.
 const sources = config.config.dataSources.filter(
-  (s) => s.dataType === 'county_statistics',
+  (s) =>
+    s.dataType === 'county_statistics' &&
+    new URL(s.url).host === 'api.census.gov',
 );
 const fixture = (source: Source, kind: 'counties' | 'state'): string[][] =>
   JSON.parse(

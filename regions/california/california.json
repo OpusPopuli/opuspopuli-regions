@@ -336,6 +336,60 @@
         ]
       },
       {
+        "url": "https://dof.ca.gov/media/docs/forecasting/Demographics/estimates-e1/E-1_2026_InternetVersion.xlsx",
+        "dataType": "county_statistics",
+        "syncCadence": "0 4 15 5 *",
+        "sourceType": "bulk_download",
+        "contentGoal": "Each county's population and how much of it lives outside any city, for whom the Board of Supervisors is their only local government",
+        "category": "California Department of Finance, E-1 Population Estimates",
+        "bulk": {
+          "format": "xlsx",
+          "xlsx": {
+            "sheet": 2,
+            "labelColumn": 0,
+            "excludeLabels": ["California"],
+            "groups": {
+              "memberLabel": "Unincorporated",
+              "whenNoMembers": "total",
+              "consolidated": ["San Francisco"]
+            }
+          }
+        },
+        "statistics": {
+          "vintage": "January 1, 2026",
+          "asOf": "2026-01-01",
+          "metrics": [
+            {
+              "metric": "population",
+              "unit": "people",
+              "valueColumn": 2
+            },
+            {
+              "metric": "unincorporated_population",
+              "unit": "people",
+              "valueColumn": 2,
+              "read": "member",
+              "additive": false
+            },
+            {
+              "metric": "unincorporated_share",
+              "unit": "percent",
+              "valueColumn": 2,
+              "read": "memberShare",
+              "additive": false
+            }
+          ]
+        },
+        "hints": [
+          "Sheet 2 lists each county, its cities, then its Unincorporated balance; column 2 is the January 1, 2026 total (column 1 is the year before)",
+          "San Joaquin is also a city in Fresno County: the reader keeps it in Fresno's group because Fresno's rows don't yet add up when it appears, and every group's rows must sum to its county",
+          "Alpine, Mariposa and Trinity have no cities, so they are all unincorporated; San Francisco is a consolidated city and county, so none of it is. The sheet lists all four with nothing under them, so consolidated names San Francisco",
+          "The county totals reconcile to the California row",
+          "Terms: public domain, per the Department of Finance's Conditions of Use (dof.ca.gov/conditions-of-use)",
+          "A new release each May is a new vintage: update the year in the URL, vintage and asOf; the earlier vintage's rows are kept"
+        ]
+      },
+      {
         "url": "https://elections.cdn.sos.ca.gov/sov/2022-general/sov/19-governor.xlsx",
         "dataType": "county_thresholds",
         "syncCadence": "0 4 15 * *",
