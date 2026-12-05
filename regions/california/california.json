@@ -439,6 +439,52 @@
         ]
       },
       {
+        "url": "https://elections.cdn.sos.ca.gov/sov/2026-primary/sov/03-voter-participation-stats-by-county.pdf",
+        "dataType": "county_statistics",
+        "syncCadence": "0 4 15 * *",
+        "sourceType": "bulk_download",
+        "contentGoal": "How many of each county's registered voters cast a ballot in the latest statewide election, from the certified Statement of Vote",
+        "category": "California Secretary of State, Statement of Vote",
+        "bulk": {
+          "format": "pdf",
+          "xlsx": {
+            "labelColumn": 0,
+            "labelCleanup": "\\s*\\*+$",
+            "excludeLabels": ["State Total"]
+          }
+        },
+        "statistics": {
+          "vintage": "June 2, 2026 primary",
+          "asOf": "2026-06-02",
+          "metrics": [
+            {
+              "metric": "registered_voters",
+              "unit": "people",
+              "valueColumn": 3
+            },
+            {
+              "metric": "ballots_cast",
+              "unit": "people",
+              "valueColumn": 6
+            },
+            {
+              "metric": "turnout_registered",
+              "unit": "percent",
+              "valueColumn": 8,
+              "additive": false
+            }
+          ]
+        },
+        "hints": [
+          "Voter Participation Statistics by County, the Statement of Vote's table 3: published only as a PDF, so its cells are placed by position. Columns: precincts 1, eligible 2, registered 3, precinct voters 4, vote-by-mail voters 5, total voters 6, VBM share 7, turnout of registered 8, turnout of eligible 9",
+          "All-mail counties (marked **) print a 0 for precinct voters; the position read keeps every column in place regardless",
+          "Footnote stars follow some counties' names (* Voter's Choice Act, ** all mail): labelCleanup removes them",
+          "Registered voters and total voters reconcile to the State Total row. That row prints no percentages, so the state has no turnout figure here",
+          "Terms: a public record of the Secretary of State",
+          "The November 3, 2026 general is certified on December 11, 2026: add it as its own source (vintage 'November 3, 2026 general', asOf 2026-11-03), which then reads as the latest; the primary's rows are kept"
+        ]
+      },
+      {
         "url": "https://elections.cdn.sos.ca.gov/sov/2022-general/sov/19-governor.xlsx",
         "dataType": "county_thresholds",
         "syncCadence": "0 4 15 * *",

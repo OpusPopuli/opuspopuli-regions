@@ -24,6 +24,7 @@
  *   sheet (`bulk.xlsx.groups`, opuspopuli#1487), and a grouped sheet's
  *   metrics all read one value column.
  *
+ * - A pdf table (opuspopuli#1489) is read through `bulk.xlsx`'s layout.
  * - A csv names its places one way: `fipsColumns` or `countyColumn`
  *   (opuspopuli#1488). A source with `notCovered` counties can't have an
  *   additive metric: the state's total includes the county it leaves out.
@@ -270,6 +271,11 @@ function placeErrors(
   if (csv && Boolean(csv.fipsColumns) === Boolean(csv.countyColumn)) {
     errors.push(
       `${at}: bulk.csv names its places by exactly one of fipsColumns and countyColumn`,
+    );
+  }
+  if (s.bulk?.format === 'pdf' && (!s.bulk.xlsx || csv)) {
+    errors.push(
+      `${at}: a pdf table is read through bulk.xlsx's layout, not bulk.csv`,
     );
   }
   if (csv?.countyColumn && csv.stateRowUrl) {

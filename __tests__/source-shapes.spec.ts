@@ -395,3 +395,31 @@ describe('sourceShapeErrors: places by name, and counties not covered (opuspopul
     ]);
   });
 });
+
+describe('sourceShapeErrors: a pdf table (opuspopuli#1489)', () => {
+  const PDF = {
+    ...good,
+    bulk: {
+      format: 'pdf',
+      xlsx: { excludeLabels: ['State Total'], labelCleanup: '\\s*\\*+$' },
+    },
+    statistics: statistics([POP_XLSX]),
+  };
+
+  it('accepts a pdf read through the xlsx layout', () => {
+    expect(errorsFor(PDF)).toEqual([]);
+  });
+
+  it('refuses a pdf given a csv layout', () => {
+    expect(
+      errorsFor({
+        ...PDF,
+        bulk: { format: 'pdf', csv: { fipsColumns: ['STATE'] } },
+      }),
+    ).toEqual(
+      expect.arrayContaining([
+        expect.stringContaining("read through bulk.xlsx's layout"),
+      ]),
+    );
+  });
+});

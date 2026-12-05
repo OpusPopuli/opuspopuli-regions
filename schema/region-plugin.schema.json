@@ -719,8 +719,8 @@
       "properties": {
         "format": {
           "type": "string",
-          "enum": ["tsv", "csv", "zip_tsv", "zip_csv", "xlsx", "json"],
-          "description": "File format. json is a JSON array of rows, header first, as the Census Data API answers; read through the csv layout by a domain handler (opuspopuli#1486)."
+          "enum": ["tsv", "csv", "zip_tsv", "zip_csv", "xlsx", "json", "pdf"],
+          "description": "File format. json is a JSON array of rows, header first, as the Census Data API answers; read through the csv layout by a domain handler (opuspopuli#1486). pdf is a PDF table whose cells are placed by position and read through the xlsx layout, for a publisher whose certified figures exist only as a PDF (opuspopuli#1489)."
         },
         "filePattern": {
           "type": "string",
@@ -872,6 +872,11 @@
               "type": "integer",
               "minimum": 0,
               "description": "Column holding the row label, e.g. the county name (default 0)"
+            },
+            "labelCleanup": {
+              "type": "string",
+              "minLength": 1,
+              "description": "A regular expression removed from each label before it is matched: footnote markers such as the stars a Statement of Vote puts after some counties' names (opuspopuli#1489)."
             },
             "skipRowPattern": {
               "type": "string",

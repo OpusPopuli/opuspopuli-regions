@@ -20,9 +20,9 @@ export type BulkDownloadConfig = {
   [k: string]: any;
 } & {
   /**
-   * File format. json is a JSON array of rows, header first, as the Census Data API answers; read through the csv layout by a domain handler (opuspopuli#1486).
+   * File format. json is a JSON array of rows, header first, as the Census Data API answers; read through the csv layout by a domain handler (opuspopuli#1486). pdf is a PDF table whose cells are placed by position and read through the xlsx layout, for a publisher whose certified figures exist only as a PDF (opuspopuli#1489).
    */
-  format: 'tsv' | 'csv' | 'zip_tsv' | 'zip_csv' | 'xlsx' | 'json';
+  format: 'tsv' | 'csv' | 'zip_tsv' | 'zip_csv' | 'xlsx' | 'json' | 'pdf';
   /**
    * For ZIP archives: path/glob of target file(s) within the ZIP
    */
@@ -153,6 +153,10 @@ export type BulkDownloadConfig = {
      * Column holding the row label, e.g. the county name (default 0)
      */
     labelColumn?: number;
+    /**
+     * A regular expression removed from each label before it is matched: footnote markers such as the stars a Statement of Vote puts after some counties' names (opuspopuli#1489).
+     */
+    labelCleanup?: string;
     /**
      * Rows whose label matches are not data. These files interleave a Percent row after every county; matching by pattern rather than position survives a vintage that adds a row.
      */
