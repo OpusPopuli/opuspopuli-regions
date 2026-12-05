@@ -170,6 +170,23 @@ export type BulkDownloadConfig = {
      */
     electionYear?: number;
     /**
+     * The sheet lists each county's row, then the rows that make it up: the Department of Finance's E-1 gives a county, its cities, then its Unincorporated balance (opuspopuli#1487). Each group's rows must sum to its county's, which proves the grouping was read right.
+     */
+    groups?: {
+      /**
+       * The row within a group a member metric reads, e.g. Unincorporated.
+       */
+      memberLabel: string;
+      /**
+       * A county listed with nothing under it has no cities, so its member is all of it. Without this the sync refuses to guess.
+       */
+      whenNoMembers?: 'total';
+      /**
+       * Counties that are a single consolidated city, so their member is none of them. San Francisco is listed with nothing under it, exactly as a county with no cities is; the sheet can't tell the two apart.
+       */
+      consolidated?: string[];
+    };
+    /**
      * Publication date of the figures, ISO YYYY-MM-DD
      */
     asOf?: string;
@@ -477,6 +494,10 @@ export interface StatisticMetricConfig {
    * 0-based index of the column holding it, for a bulk.xlsx source.
    */
   valueColumn?: number;
+  /**
+   * In a grouped sheet (bulk.xlsx.groups), which row of a county's group the figure comes from: total, the county's own row (default); member, the row groups.memberLabel names; memberShare, that row as a percent of the county's (opuspopuli#1487).
+   */
+  read?: 'total' | 'member' | 'memberShare';
   /**
    * Header of its margin-of-error column (ACS), for a bulk.csv source.
    */
