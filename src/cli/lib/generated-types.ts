@@ -381,6 +381,10 @@ export interface DataSourceConfig {
      */
     from: string;
     /**
+     * The language the agendas are written in, as a BCP 47 tag, e.g. 'en'. The passage is shown word for word, so a page in another language marks it with this (WCAG 2.2, 3.1.2 Language of Parts).
+     */
+    language: string;
+    /**
      * The label of the section after it, e.g. 'AGENDAS AND MATERIALS:'.
      */
     to: string;

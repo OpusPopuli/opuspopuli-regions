@@ -459,6 +459,7 @@ describe('sourceShapeErrors: public comment from agendas (opuspopuli#1495)', () 
   const publicComment = {
     from: 'PUBLIC COMMENT:',
     to: 'AGENDAS AND MATERIALS:',
+    language: 'en',
     dropLines: ['Page \\d+ of \\d+'],
   };
 

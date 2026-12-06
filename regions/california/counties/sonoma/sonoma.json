@@ -37,6 +37,7 @@
         "contentGoal": "Sonoma County Board of Supervisors meetings from the Legistar Web API — date, time, location, agenda PDF and minutes links.",
         "publicComment": {
           "from": "PUBLIC COMMENT:",
+          "language": "en",
           "to": "AGENDAS AND MATERIALS:",
           "dropLines": [
             "Page \\d+ of \\d+",
