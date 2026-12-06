@@ -6,6 +6,11 @@
  * describes it: the labels match the counties once cleaned, the columns it
  * reads sum to the State Total, the turnout column is a percent for every
  * county, and the table is the election the config dates.
+ *
+ * To record a new table's grid, with the monorepo's scraping-pipeline built:
+ *   node -e "require('<monorepo>/packages/scraping-pipeline/dist').parsePdfGrid(
+ *     require('fs').readFileSync('<table>.pdf'), { columns: 9 })
+ *     .then(g => require('fs').writeFileSync('<fixture>.json', JSON.stringify(g)))"
  */
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -17,6 +22,7 @@ interface Source {
       labelColumn: number;
       labelCleanup: string;
       excludeLabels: string[];
+      columns: number;
     };
   };
   statistics: {
@@ -76,6 +82,10 @@ describe("California's turnout source against the Statement of Vote's table", ()
     expect(source.statistics.vintage.toUpperCase()).toContain(
       title.includes('PRIMARY') ? 'PRIMARY' : 'GENERAL',
     );
+  });
+
+  it('has the figure columns the layout declares, beside each label', () => {
+    for (const row of rows) expect(row).toHaveLength(xlsx.columns + 1);
   });
 
   it('has every county once, once the footnote stars are cleaned off', () => {

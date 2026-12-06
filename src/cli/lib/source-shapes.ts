@@ -40,6 +40,7 @@ interface MetricLike {
   marginColumns?: string[];
   additive?: boolean;
   read?: string;
+  ratioOf?: { numerator?: string; denominator?: string };
 }
 
 interface SourceLike {
@@ -150,6 +151,7 @@ function statisticsErrors(s: SourceLike): string[] {
   errors.push(...metricErrors(at, metrics, csv ? 'csv' : 'xlsx'));
   errors.push(...groupErrors(at, metrics, Boolean(xlsx?.groups)));
   errors.push(...placeErrors(at, s, metrics));
+  errors.push(...ratioErrors(at, metrics));
   const stateRow = csv
     ? Object.keys(csv.aggregateFilter ?? {}).length > 0 ||
       Boolean(csv.stateRowUrl)
@@ -290,4 +292,19 @@ function placeErrors(
     );
   }
   return errors;
+}
+
+/** A ratio names two of the source's own metrics. */
+function ratioErrors(at: string, metrics: MetricLike[]): string[] {
+  const names = new Set(metrics.map((m) => m.metric));
+  return metrics.flatMap((m) => {
+    if (!m.ratioOf) return [];
+    const { numerator, denominator } = m.ratioOf;
+    const missing = [numerator, denominator].filter((n) => !n || !names.has(n));
+    return missing.length > 0
+      ? [
+          `${at}: metric ${m.metric} is a ratio of ${missing.join(' and ')}, which this source doesn't read`,
+        ]
+      : [];
+  });
 }

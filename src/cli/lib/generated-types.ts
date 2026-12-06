@@ -158,6 +158,10 @@ export type BulkDownloadConfig = {
      */
     labelCleanup?: string;
     /**
+     * For a pdf table: how many figure columns it has. A layout yielding any other number fails, rather than every index after a missing column sliding one left (opuspopuli#1489).
+     */
+    columns?: number;
+    /**
      * Rows whose label matches are not data. These files interleave a Percent row after every county; matching by pattern rather than position survives a vintage that adds a row.
      */
     skipRowPattern?: string;
@@ -521,6 +525,13 @@ export interface StatisticMetricConfig {
    * In a grouped sheet (bulk.xlsx.groups), which row of a county's group the figure comes from: total, the county's own row (default); member, the row groups.memberLabel names; memberShare, that row as a percent of the county's (opuspopuli#1487).
    */
   read?: 'total' | 'member' | 'memberShare';
+  /**
+   * A percent the source publishes that must equal one of its other metrics over another, at every place: turnout is ballots cast over registered voters. Reading the wrong column passes every sum, but not this (opuspopuli#1489).
+   */
+  ratioOf?: {
+    numerator: string;
+    denominator: string;
+  };
   /**
    * Header of its margin-of-error column (ACS), for a bulk.csv source.
    */

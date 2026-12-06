@@ -450,7 +450,8 @@
           "xlsx": {
             "labelColumn": 0,
             "labelCleanup": "\\s*\\*+$",
-            "excludeLabels": ["State Total"]
+            "excludeLabels": ["State Total"],
+            "columns": 9
           }
         },
         "statistics": {
@@ -471,7 +472,11 @@
               "metric": "turnout_registered",
               "unit": "percent",
               "valueColumn": 8,
-              "additive": false
+              "additive": false,
+              "ratioOf": {
+                "numerator": "ballots_cast",
+                "denominator": "registered_voters"
+              }
             }
           ]
         },

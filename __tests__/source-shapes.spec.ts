@@ -423,3 +423,34 @@ describe('sourceShapeErrors: a pdf table (opuspopuli#1489)', () => {
     );
   });
 });
+
+describe("sourceShapeErrors: a ratio of the source's own metrics (opuspopuli#1489)", () => {
+  const turnout = {
+    metric: 'turnout',
+    unit: 'percent',
+    column: 'TURN',
+    additive: false,
+    ratioOf: { numerator: 'ballots', denominator: 'registered' },
+  };
+
+  it('accepts a ratio of two metrics the source reads', () => {
+    expect(
+      errorsFor({
+        ...good,
+        statistics: statistics([
+          { metric: 'registered', unit: 'people', column: 'REG' },
+          { metric: 'ballots', unit: 'people', column: 'BAL' },
+          turnout,
+        ]),
+      }),
+    ).toEqual([]);
+  });
+
+  it('refuses a ratio of a metric the source does not read', () => {
+    expect(errorsFor({ ...good, statistics: statistics([turnout]) })).toEqual([
+      expect.stringContaining(
+        "is a ratio of ballots and registered, which this source doesn't read",
+      ),
+    ]);
+  });
+});
