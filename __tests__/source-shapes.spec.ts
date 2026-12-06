@@ -395,3 +395,62 @@ describe('sourceShapeErrors: places by name, and counties not covered (opuspopul
     ]);
   });
 });
+
+describe('sourceShapeErrors: a pdf table (opuspopuli#1489)', () => {
+  const PDF = {
+    ...good,
+    bulk: {
+      format: 'pdf',
+      xlsx: { excludeLabels: ['State Total'], labelCleanup: '\\s*\\*+$' },
+    },
+    statistics: statistics([POP_XLSX]),
+  };
+
+  it('accepts a pdf read through the xlsx layout', () => {
+    expect(errorsFor(PDF)).toEqual([]);
+  });
+
+  it('refuses a pdf given a csv layout', () => {
+    expect(
+      errorsFor({
+        ...PDF,
+        bulk: { format: 'pdf', csv: { fipsColumns: ['STATE'] } },
+      }),
+    ).toEqual(
+      expect.arrayContaining([
+        expect.stringContaining("read through bulk.xlsx's layout"),
+      ]),
+    );
+  });
+});
+
+describe("sourceShapeErrors: a ratio of the source's own metrics (opuspopuli#1489)", () => {
+  const turnout = {
+    metric: 'turnout',
+    unit: 'percent',
+    column: 'TURN',
+    additive: false,
+    ratioOf: { numerator: 'ballots', denominator: 'registered' },
+  };
+
+  it('accepts a ratio of two metrics the source reads', () => {
+    expect(
+      errorsFor({
+        ...good,
+        statistics: statistics([
+          { metric: 'registered', unit: 'people', column: 'REG' },
+          { metric: 'ballots', unit: 'people', column: 'BAL' },
+          turnout,
+        ]),
+      }),
+    ).toEqual([]);
+  });
+
+  it('refuses a ratio of a metric the source does not read', () => {
+    expect(errorsFor({ ...good, statistics: statistics([turnout]) })).toEqual([
+      expect.stringContaining(
+        "is a ratio of ballots and registered, which this source doesn't read",
+      ),
+    ]);
+  });
+});

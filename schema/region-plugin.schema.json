@@ -630,6 +630,16 @@
           "enum": ["total", "member", "memberShare"],
           "description": "In a grouped sheet (bulk.xlsx.groups), which row of a county's group the figure comes from: total, the county's own row (default); member, the row groups.memberLabel names; memberShare, that row as a percent of the county's (opuspopuli#1487)."
         },
+        "ratioOf": {
+          "type": "object",
+          "required": ["numerator", "denominator"],
+          "additionalProperties": false,
+          "description": "A percent the source publishes that must equal one of its other metrics over another, at every place: turnout is ballots cast over registered voters. Reading the wrong column passes every sum, but not this (opuspopuli#1489).",
+          "properties": {
+            "numerator": { "type": "string", "minLength": 1 },
+            "denominator": { "type": "string", "minLength": 1 }
+          }
+        },
         "marginColumn": {
           "type": "string",
           "minLength": 1,
@@ -719,8 +729,8 @@
       "properties": {
         "format": {
           "type": "string",
-          "enum": ["tsv", "csv", "zip_tsv", "zip_csv", "xlsx", "json"],
-          "description": "File format. json is a JSON array of rows, header first, as the Census Data API answers; read through the csv layout by a domain handler (opuspopuli#1486)."
+          "enum": ["tsv", "csv", "zip_tsv", "zip_csv", "xlsx", "json", "pdf"],
+          "description": "File format. json is a JSON array of rows, header first, as the Census Data API answers; read through the csv layout by a domain handler (opuspopuli#1486). pdf is a PDF table whose cells are placed by position and read through the xlsx layout, for a publisher whose certified figures exist only as a PDF (opuspopuli#1489)."
         },
         "filePattern": {
           "type": "string",
@@ -872,6 +882,16 @@
               "type": "integer",
               "minimum": 0,
               "description": "Column holding the row label, e.g. the county name (default 0)"
+            },
+            "labelCleanup": {
+              "type": "string",
+              "minLength": 1,
+              "description": "A regular expression removed from each label before it is matched: footnote markers such as the stars a Statement of Vote puts after some counties' names (opuspopuli#1489)."
+            },
+            "columns": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "For a pdf table: how many figure columns it has. A layout yielding any other number fails, rather than every index after a missing column sliding one left (opuspopuli#1489)."
             },
             "skipRowPattern": {
               "type": "string",

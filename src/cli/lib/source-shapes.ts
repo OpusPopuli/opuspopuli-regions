@@ -24,6 +24,7 @@
  *   sheet (`bulk.xlsx.groups`, opuspopuli#1487), and a grouped sheet's
  *   metrics all read one value column.
  *
+ * - A pdf table (opuspopuli#1489) is read through `bulk.xlsx`'s layout.
  * - A csv names its places one way: `fipsColumns` or `countyColumn`
  *   (opuspopuli#1488). A source with `notCovered` counties can't have an
  *   additive metric: the state's total includes the county it leaves out.
@@ -39,6 +40,7 @@ interface MetricLike {
   marginColumns?: string[];
   additive?: boolean;
   read?: string;
+  ratioOf?: { numerator?: string; denominator?: string };
 }
 
 interface SourceLike {
@@ -149,6 +151,7 @@ function statisticsErrors(s: SourceLike): string[] {
   errors.push(...metricErrors(at, metrics, csv ? 'csv' : 'xlsx'));
   errors.push(...groupErrors(at, metrics, Boolean(xlsx?.groups)));
   errors.push(...placeErrors(at, s, metrics));
+  errors.push(...ratioErrors(at, metrics));
   const stateRow = csv
     ? Object.keys(csv.aggregateFilter ?? {}).length > 0 ||
       Boolean(csv.stateRowUrl)
@@ -272,6 +275,11 @@ function placeErrors(
       `${at}: bulk.csv names its places by exactly one of fipsColumns and countyColumn`,
     );
   }
+  if (s.bulk?.format === 'pdf' && (!s.bulk.xlsx || csv)) {
+    errors.push(
+      `${at}: a pdf table is read through bulk.xlsx's layout, not bulk.csv`,
+    );
+  }
   if (csv?.countyColumn && csv.stateRowUrl) {
     errors.push(
       `${at}: stateRowUrl's row is found by FIPS, which a file keyed by countyColumn doesn't have`,
@@ -284,4 +292,19 @@ function placeErrors(
     );
   }
   return errors;
+}
+
+/** A ratio names two of the source's own metrics. */
+function ratioErrors(at: string, metrics: MetricLike[]): string[] {
+  const names = new Set(metrics.map((m) => m.metric));
+  return metrics.flatMap((m) => {
+    if (!m.ratioOf) return [];
+    const { numerator, denominator } = m.ratioOf;
+    const missing = [numerator, denominator].filter((n) => !n || !names.has(n));
+    return missing.length > 0
+      ? [
+          `${at}: metric ${m.metric} is a ratio of ${missing.join(' and ')}, which this source doesn't read`,
+        ]
+      : [];
+  });
 }
