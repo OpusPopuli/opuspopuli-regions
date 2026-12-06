@@ -29,6 +29,10 @@
  *   (opuspopuli#1488). A source with `notCovered` counties can't have an
  *   additive metric: the state's total includes the county it leaves out.
  *
+ * - `publicComment` (opuspopuli#1495) is read from a meetings source's
+ *   agendas, so it belongs on a `meetings` source only, and each `dropLines`
+ *   entry must compile as a regular expression.
+ *
  * Each is a mistake the sync would otherwise find only when it runs.
  */
 interface MetricLike {
@@ -66,6 +70,7 @@ interface SourceLike {
     metrics?: MetricLike[];
     notCovered?: { county?: string }[];
   };
+  publicComment?: { dropLines?: string[] };
 }
 
 /** One message per source missing what its dataType needs. */
@@ -76,9 +81,33 @@ export function sourceShapeErrors(configs: unknown[]): string[] {
       [],
   );
   return [
-    ...sources.flatMap((s) => [...thresholdErrors(s), ...statisticsErrors(s)]),
+    ...sources.flatMap((s) => [
+      ...thresholdErrors(s),
+      ...statisticsErrors(s),
+      ...publicCommentErrors(s),
+    ]),
     ...repeatedAcrossSources(sources),
   ];
+}
+
+/** A meetings source's agenda passage: on meetings only, with patterns that compile. */
+function publicCommentErrors(s: SourceLike): string[] {
+  if (!s.publicComment) return [];
+  if (s.dataType !== 'meetings') {
+    return [
+      `${s.dataType} source ${s.url}: publicComment is read from meeting agendas, so it belongs on a meetings source`,
+    ];
+  }
+  return (s.publicComment.dropLines ?? []).flatMap((pattern) => {
+    try {
+      new RegExp(pattern);
+      return [];
+    } catch {
+      return [
+        `meetings source ${s.url}: publicComment.dropLines "${pattern}" isn't a regular expression`,
+      ];
+    }
+  });
 }
 
 /** A figure (metric and vintage) comes from one source, or the sync refuses it. */

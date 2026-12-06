@@ -373,6 +373,27 @@ export interface DataSourceConfig {
     metrics: [StatisticMetricConfig, ...StatisticMetricConfig[]];
   };
   /**
+   * On a meetings source: read each upcoming meeting's agenda for how to give public comment, and show that passage word for word. Boards print their full instructions in every agenda, and remote details change with each meeting, so they're read per meeting. The passage runs from `from` (kept) up to `to` (not kept). Labels are literal text, not patterns. See opuspopuli#1495.
+   */
+  publicComment?: {
+    /**
+     * The label the passage starts with, as the agenda prints it, e.g. 'PUBLIC COMMENT:'.
+     */
+    from: string;
+    /**
+     * The language the agendas are written in, as a BCP 47 tag, e.g. 'en'. The passage is shown word for word, so a page in another language marks it with this (WCAG 2.2, 3.1.2 Language of Parts).
+     */
+    language: string;
+    /**
+     * The label of the section after it, e.g. 'AGENDAS AND MATERIALS:'.
+     */
+    to: string;
+    /**
+     * Lines inside the passage that belong to the page, not to the passage: a page footer or running header. Each is a regular expression matched against a whole line, its spaces and tabs collapsed to single spaces, e.g. 'Page \d+ of \d+'.
+     */
+    dropLines?: string[];
+  };
+  /**
    * The law a figure from this source is computed under, cited where the figure is shown. A county_thresholds source that supplies the vote denominator (xlsx.sumAllValueColumns) names the statute that sets the signature requirement, so the platform cites it without carrying any region's law in its own code. See opuspopuli#1113.
    */
   legalBasis?: {
