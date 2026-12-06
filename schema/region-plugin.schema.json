@@ -397,6 +397,29 @@
             }
           }
         },
+        "publicComment": {
+          "type": "object",
+          "required": ["from", "to"],
+          "additionalProperties": false,
+          "description": "On a meetings source: read each upcoming meeting's agenda for how to give public comment, and show that passage word for word. Boards print their full instructions in every agenda, and remote details change with each meeting, so they're read per meeting. The passage runs from `from` (kept) up to `to` (not kept). Labels are literal text, not patterns. See opuspopuli#1495.",
+          "properties": {
+            "from": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The label the passage starts with, as the agenda prints it, e.g. 'PUBLIC COMMENT:'."
+            },
+            "to": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The label of the section after it, e.g. 'AGENDAS AND MATERIALS:'."
+            },
+            "dropLines": {
+              "type": "array",
+              "items": { "type": "string", "minLength": 1 },
+              "description": "Lines inside the passage that belong to the page, not to the passage: a page footer or running header. Each is a regular expression matched against a whole line, its spaces and tabs collapsed to single spaces, e.g. 'Page \\d+ of \\d+'."
+            }
+          }
+        },
         "legalBasis": {
           "type": "object",
           "required": ["citation", "url"],

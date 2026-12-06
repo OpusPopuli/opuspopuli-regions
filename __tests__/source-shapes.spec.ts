@@ -454,3 +454,32 @@ describe("sourceShapeErrors: a ratio of the source's own metrics (opuspopuli#148
     ]);
   });
 });
+
+describe('sourceShapeErrors: public comment from agendas (opuspopuli#1495)', () => {
+  const publicComment = {
+    from: 'PUBLIC COMMENT:',
+    to: 'AGENDAS AND MATERIALS:',
+    dropLines: ['Page \\d+ of \\d+'],
+  };
+
+  it('accepts it on a meetings source', () => {
+    expect(errorsFor({ dataType: 'meetings', publicComment })).toEqual([]);
+  });
+
+  it('refuses it on any other source', () => {
+    expect(errorsFor({ dataType: 'propositions', publicComment })).toEqual([
+      'propositions source u: publicComment is read from meeting agendas, so it belongs on a meetings source',
+    ]);
+  });
+
+  it("refuses a drop pattern that isn't a regular expression", () => {
+    expect(
+      errorsFor({
+        dataType: 'meetings',
+        publicComment: { ...publicComment, dropLines: ['Page (\\d+'] },
+      }),
+    ).toEqual([
+      'meetings source u: publicComment.dropLines "Page (\\d+" isn\'t a regular expression',
+    ]);
+  });
+});
