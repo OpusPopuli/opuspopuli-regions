@@ -7,7 +7,7 @@
  * Report into the County Budget Act's functions, plus a column for what is
  * in no function and one for every line. That definition is ours, so it is
  * reconciled here: for every county, the functions and what is outside them
- * account for every line once, and every line together is the Controller's
+ * account for every dollar once, and every line together is the Controller's
  * own total from its per-capita dataset, to the dollar.
  *
  * To record a new year's answer, after updating the config:
@@ -104,9 +104,10 @@ describe("California's spending by function, against the Controller's answer", (
     );
   });
 
-  it('places every line once: the functions and what is outside them sum to all of them', () => {
-    // A line counted in two functions, or a category the Controller adds
-    // that is in neither list, shows here.
+  it('places every dollar once: the functions and what is outside them sum to all of it', () => {
+    // A line counted in two columns, or a category the Controller adds that
+    // is in neither, shows here (unless two such errors cancel to the dollar,
+    // which the match against the Controller's total below makes vanishing).
     const off = byArea.rows.filter((row) => {
       const placed =
         functions.reduce((sum, f) => sum + cell(row, f), 0) +
