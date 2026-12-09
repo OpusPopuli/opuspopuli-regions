@@ -113,7 +113,7 @@ describe('statewideInitiative: the state initiative rule (#1559)', () => {
     ['no citation', { ...STATEWIDE, citation: undefined }],
     [
       'a link that is not https',
-      { ...STATEWIDE, url: 'http://law.example.gov' },
+      { ...STATEWIDE, url: 'mailto:law@example.gov' },
     ],
     ['a field the platform would ignore', { ...STATEWIDE, petitionDays: 180 }],
   ])('rejects %s', (_label, rule) => {
