@@ -586,7 +586,18 @@
         "category": "Statement of Vote — Governor",
         "legalBasis": {
           "citation": "California Elections Code §9118",
-          "url": "https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=ELEC&sectionNum=9118"
+          "url": "https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=ELEC&sectionNum=9118",
+          "share": 0.1,
+          "specialElectionShare": 0.2,
+          "rounding": "up",
+          "denominator": "governor_votes"
+        },
+        "statewideInitiative": {
+          "citation": "California Constitution, article II, section 8(b)",
+          "url": "https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%208.&article=II",
+          "statuteShare": 0.05,
+          "amendmentShare": 0.08,
+          "rounding": "nearest"
         },
         "bulk": {
           "format": "xlsx",
@@ -604,7 +615,9 @@
           "§9118 counts votes cast for ALL candidates, NOT the winner's total — sumAllValueColumns is load-bearing, not a convenience",
           "The State Totals row is reconciled against the sum of the 58 counties before being excluded; a mismatch aborts the load",
           "Column A of the header rows is empty because candidate names start at column B, above the county labels",
-          "Update after the November 2026 gubernatorial general — the URL carries the cycle"
+          "Update after the November 2026 gubernatorial general — the URL carries the cycle",
+          "legalBasis.share is §9118's 10%; specialElectionShare is its 20%, which compels a special election. Counties are rounded up, so a requirement is never stated below the law",
+          "statewideInitiative is art. II §8(b): 5% for a statute, 8% for an amendment, of the same votes summed over the 58 counties. Rounded to the nearest signature, as the Secretary of State publishes them: 10,933,018 votes in 2022 give 546,651 and 874,641"
         ]
       },
       {

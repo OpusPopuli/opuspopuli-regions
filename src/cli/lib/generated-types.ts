@@ -16,6 +16,14 @@
  * See issue #39.
  */
 
+/**
+ * How a share of the vote becomes a whole number of signatures. 'up' (the default) never states a requirement below the share. 'nearest' matches an official that publishes its figure rounded to the nearest signature.
+ */
+export type SignatureRounding = 'up' | 'nearest';
+/**
+ * What the share is of, so the platform can say it in the reader's language: the votes cast for Governor at the last gubernatorial general, the registered voters, or all votes cast at the last general election.
+ */
+export type InitiativeDenominator = 'governor_votes' | 'registered_voters' | 'votes_cast';
 export type BulkDownloadConfig = {
   [k: string]: any;
 } & {
@@ -405,6 +413,38 @@ export interface DataSourceConfig {
      * The official text of the law.
      */
     url: string;
+    /**
+     * The share of this source's figure a county initiative petition needs under this law, e.g. 0.1 for 10%. The platform computes each county's signature requirement from it, so no region's rule is written into its code. Without it no requirement is shown. See opuspopuli#1559.
+     */
+    share?: number;
+    /**
+     * Where the law has a stronger tier, the share that compels a special election rather than the next regular one, e.g. 0.2. Not less than share.
+     */
+    specialElectionShare?: number;
+    rounding?: SignatureRounding;
+    denominator?: InitiativeDenominator;
+  };
+  /**
+   * The state's own initiative rule, on the county_thresholds source whose figures (summed over the counties) are its denominator too: the signatures an initiative statute and a constitutional amendment need statewide. The platform shows them beside a county's figure, so neither the law nor the numbers live in its code. See opuspopuli#1559.
+   */
+  statewideInitiative?: {
+    /**
+     * The citation as a reader sees it, e.g. 'California Constitution, article II, section 8(b)'.
+     */
+    citation: string;
+    /**
+     * The official text of the law.
+     */
+    url: string;
+    /**
+     * The share an initiative statute needs, e.g. 0.05.
+     */
+    statuteShare: number;
+    /**
+     * The share a constitutional amendment needs, e.g. 0.08.
+     */
+    amendmentShare: number;
+    rounding?: SignatureRounding;
   };
   /**
    * Hints to help the AI find the right content

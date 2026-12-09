@@ -31,6 +31,17 @@
     }
   },
   "definitions": {
+    "SignatureRounding": {
+      "type": "string",
+      "enum": ["up", "nearest"],
+      "default": "up",
+      "description": "How a share of the vote becomes a whole number of signatures. 'up' (the default) never states a requirement below the share. 'nearest' matches an official that publishes its figure rounded to the nearest signature."
+    },
+    "InitiativeDenominator": {
+      "type": "string",
+      "enum": ["governor_votes", "registered_voters", "votes_cast"],
+      "description": "What the share is of, so the platform can say it in the reader's language: the votes cast for Governor at the last gubernatorial general, the registered voters, or all votes cast at the last general election."
+    },
     "DeclarativeRegionConfig": {
       "type": "object",
       "required": [
@@ -441,6 +452,62 @@
               "format": "uri",
               "pattern": "^https://",
               "description": "The official text of the law."
+            },
+            "share": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 1,
+              "description": "The share of this source's figure a county initiative petition needs under this law, e.g. 0.1 for 10%. The platform computes each county's signature requirement from it, so no region's rule is written into its code. Without it no requirement is shown. See opuspopuli#1559."
+            },
+            "specialElectionShare": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 1,
+              "description": "Where the law has a stronger tier, the share that compels a special election rather than the next regular one, e.g. 0.2. Not less than share."
+            },
+            "rounding": {
+              "$ref": "#/definitions/SignatureRounding"
+            },
+            "denominator": {
+              "$ref": "#/definitions/InitiativeDenominator"
+            }
+          },
+          "dependencies": {
+            "share": ["denominator"],
+            "specialElectionShare": ["share"]
+          }
+        },
+        "statewideInitiative": {
+          "type": "object",
+          "required": ["citation", "url", "statuteShare", "amendmentShare"],
+          "additionalProperties": false,
+          "description": "The state's own initiative rule, on the county_thresholds source whose figures (summed over the counties) are its denominator too: the signatures an initiative statute and a constitutional amendment need statewide. The platform shows them beside a county's figure, so neither the law nor the numbers live in its code. See opuspopuli#1559.",
+          "properties": {
+            "citation": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The citation as a reader sees it, e.g. 'California Constitution, article II, section 8(b)'."
+            },
+            "url": {
+              "type": "string",
+              "format": "uri",
+              "pattern": "^https://",
+              "description": "The official text of the law."
+            },
+            "statuteShare": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 1,
+              "description": "The share an initiative statute needs, e.g. 0.05."
+            },
+            "amendmentShare": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 1,
+              "description": "The share a constitutional amendment needs, e.g. 0.08."
+            },
+            "rounding": {
+              "$ref": "#/definitions/SignatureRounding"
             }
           }
         },
