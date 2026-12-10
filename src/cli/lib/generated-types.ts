@@ -319,6 +319,51 @@ export interface DeclarativeRegionConfig {
    * Regex pattern strings (case-insensitive) REMOVED from a scraped representative bio wherever they match, unlike bioNoisePatterns which discards the whole bio. For page chrome a container selector cannot exclude: a heading above the prose ("Meet Senator", "Senate District 03") or a call-to-action below it ("Read Bio", "Learn More About Jesse"). Anchor with ^ or $. Applied in order, with whitespace collapsed after each, so an earlier match cannot stop a later anchored pattern from matching. Defaults to no trimming if omitted.
    */
   bioTrimPatterns?: string[];
+  /**
+   * The state legislature's chambers in the region's own words, keyed by the district type each is elected from. The platform names a chamber and its members from here ("Each state Assembly member"), and uses generic wording ("Each member of the state's lower house") for a region that declares none, so no state's chamber names live in its copy. A unicameral legislature declares one chamber. See opuspopuli#1557.
+   */
+  legislature?: {
+    /**
+     * @minItems 1
+     * @maxItems 2
+     */
+    chambers:
+      | [
+          {
+            /**
+             * The district type the chamber is elected from: STATE_ASSEMBLY_DISTRICT for the lower chamber, STATE_SENATE_DISTRICT for the upper, as the boundary sources load them.
+             */
+            districtType: 'STATE_ASSEMBLY_DISTRICT' | 'STATE_SENATE_DISTRICT';
+            chamber: LocalizedText;
+            member: LocalizedText1;
+          }
+        ]
+      | [
+          {
+            /**
+             * The district type the chamber is elected from: STATE_ASSEMBLY_DISTRICT for the lower chamber, STATE_SENATE_DISTRICT for the upper, as the boundary sources load them.
+             */
+            districtType: 'STATE_ASSEMBLY_DISTRICT' | 'STATE_SENATE_DISTRICT';
+            chamber: LocalizedText;
+            member: LocalizedText1;
+          },
+          {
+            /**
+             * The district type the chamber is elected from: STATE_ASSEMBLY_DISTRICT for the lower chamber, STATE_SENATE_DISTRICT for the upper, as the boundary sources load them.
+             */
+            districtType: 'STATE_ASSEMBLY_DISTRICT' | 'STATE_SENATE_DISTRICT';
+            chamber: LocalizedText;
+            member: LocalizedText1;
+          }
+        ];
+  };
+  /**
+   * What the region's counties call their governing board and its members. The platform names them from here ("Write to your supervisor"), and says 'county board' and 'board member' for a region that declares none. See opuspopuli#1557.
+   */
+  countyBoard?: {
+    name: LocalizedText2;
+    member: LocalizedText3;
+  };
   boundarySources?: BoundarySourcesConfig;
 }
 export interface DataSourceConfig {
@@ -851,6 +896,82 @@ export interface ChildFieldConfig {
    * Optional transform applied after extraction (e.g. trim, regex_replace, url_resolve).
    */
   transform?: {};
+}
+/**
+ * The chamber's name, e.g. 'Assembly'.
+ */
+export interface LocalizedText {
+  /**
+   * This interface was referenced by `LocalizedText`'s JSON-Schema definition
+   * via the `patternProperty` "^[a-z]{2}$".
+   *
+   * This interface was referenced by `LocalizedText1`'s JSON-Schema definition
+   * via the `patternProperty` "^[a-z]{2}$".
+   *
+   * This interface was referenced by `LocalizedText2`'s JSON-Schema definition
+   * via the `patternProperty` "^[a-z]{2}$".
+   *
+   * This interface was referenced by `LocalizedText3`'s JSON-Schema definition
+   * via the `patternProperty` "^[a-z]{2}$".
+   */
+  [k: string]: string;
+}
+/**
+ * One member, as a sentence names them after 'Each' or 'your', e.g. 'state Assembly member'.
+ */
+export interface LocalizedText1 {
+  /**
+   * This interface was referenced by `LocalizedText`'s JSON-Schema definition
+   * via the `patternProperty` "^[a-z]{2}$".
+   *
+   * This interface was referenced by `LocalizedText1`'s JSON-Schema definition
+   * via the `patternProperty` "^[a-z]{2}$".
+   *
+   * This interface was referenced by `LocalizedText2`'s JSON-Schema definition
+   * via the `patternProperty` "^[a-z]{2}$".
+   *
+   * This interface was referenced by `LocalizedText3`'s JSON-Schema definition
+   * via the `patternProperty` "^[a-z]{2}$".
+   */
+  [k: string]: string;
+}
+/**
+ * The board, e.g. 'Board of Supervisors'.
+ */
+export interface LocalizedText2 {
+  /**
+   * This interface was referenced by `LocalizedText`'s JSON-Schema definition
+   * via the `patternProperty` "^[a-z]{2}$".
+   *
+   * This interface was referenced by `LocalizedText1`'s JSON-Schema definition
+   * via the `patternProperty` "^[a-z]{2}$".
+   *
+   * This interface was referenced by `LocalizedText2`'s JSON-Schema definition
+   * via the `patternProperty` "^[a-z]{2}$".
+   *
+   * This interface was referenced by `LocalizedText3`'s JSON-Schema definition
+   * via the `patternProperty` "^[a-z]{2}$".
+   */
+  [k: string]: string;
+}
+/**
+ * One member, as a sentence names them after 'Each' or 'your', e.g. 'supervisor'.
+ */
+export interface LocalizedText3 {
+  /**
+   * This interface was referenced by `LocalizedText`'s JSON-Schema definition
+   * via the `patternProperty` "^[a-z]{2}$".
+   *
+   * This interface was referenced by `LocalizedText1`'s JSON-Schema definition
+   * via the `patternProperty` "^[a-z]{2}$".
+   *
+   * This interface was referenced by `LocalizedText2`'s JSON-Schema definition
+   * via the `patternProperty` "^[a-z]{2}$".
+   *
+   * This interface was referenced by `LocalizedText3`'s JSON-Schema definition
+   * via the `patternProperty` "^[a-z]{2}$".
+   */
+  [k: string]: string;
 }
 /**
  * Civic-boundary geometry sources used to populate the consumer's `jurisdictions` table (counties, cities, state legislative districts, school districts, special districts). The consumer's BoundaryLoaderService reads this block, dispatches to TIGER and ArcGIS FeatureServer fetchers, and upserts on fipsCode/ocdId. Omit when a region has no public boundary data — addresses still resolve via Census Geocoder string fields, but PostGIS point-in-polygon queries return no matches. See opuspopuli#804.

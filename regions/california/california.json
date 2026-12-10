@@ -10,6 +10,27 @@
     "description": "California civic and campaign finance data from official state government websites",
     "timezone": "America/Los_Angeles",
     "stateCode": "CA",
+    "legislature": {
+      "chambers": [
+        {
+          "districtType": "STATE_ASSEMBLY_DISTRICT",
+          "chamber": { "en": "Assembly", "es": "Asamblea" },
+          "member": {
+            "en": "state Assembly member",
+            "es": "miembro de la Asamblea estatal"
+          }
+        },
+        {
+          "districtType": "STATE_SENATE_DISTRICT",
+          "chamber": { "en": "Senate", "es": "Senado" },
+          "member": { "en": "state senator", "es": "senador estatal" }
+        }
+      ]
+    },
+    "countyBoard": {
+      "name": { "en": "Board of Supervisors", "es": "Junta de Supervisores" },
+      "member": { "en": "supervisor", "es": "supervisor" }
+    },
     "boundarySources": {
       "ocdIdPrefix": "ocd-division/country:us/state:ca",
       "displayProjection": 3310,

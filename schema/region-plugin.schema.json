@@ -31,6 +31,15 @@
     }
   },
   "definitions": {
+    "LocalizedText": {
+      "type": "object",
+      "required": ["en"],
+      "additionalProperties": false,
+      "description": "Words in each language the platform is read in, keyed by language code. English is required; a language not given reads the English.",
+      "patternProperties": {
+        "^[a-z]{2}$": { "type": "string", "minLength": 1 }
+      }
+    },
     "SignatureRounding": {
       "type": "string",
       "enum": ["up", "nearest"],
@@ -127,6 +136,58 @@
           "type": "array",
           "items": { "type": "string" },
           "description": "Regex pattern strings (case-insensitive) REMOVED from a scraped representative bio wherever they match, unlike bioNoisePatterns which discards the whole bio. For page chrome a container selector cannot exclude: a heading above the prose (\"Meet Senator\", \"Senate District 03\") or a call-to-action below it (\"Read Bio\", \"Learn More About Jesse\"). Anchor with ^ or $. Applied in order, with whitespace collapsed after each, so an earlier match cannot stop a later anchored pattern from matching. Defaults to no trimming if omitted."
+        },
+        "legislature": {
+          "type": "object",
+          "required": ["chambers"],
+          "additionalProperties": false,
+          "description": "The state legislature's chambers in the region's own words, keyed by the district type each is elected from. The platform names a chamber and its members from here (\"Each state Assembly member\"), and uses generic wording (\"Each member of the state's lower house\") for a region that declares none, so no state's chamber names live in its copy. A unicameral legislature declares one chamber. See opuspopuli#1557.",
+          "properties": {
+            "chambers": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 2,
+              "items": {
+                "type": "object",
+                "required": ["districtType", "chamber", "member"],
+                "additionalProperties": false,
+                "properties": {
+                  "districtType": {
+                    "type": "string",
+                    "enum": [
+                      "STATE_ASSEMBLY_DISTRICT",
+                      "STATE_SENATE_DISTRICT"
+                    ],
+                    "description": "The district type the chamber is elected from: STATE_ASSEMBLY_DISTRICT for the lower chamber, STATE_SENATE_DISTRICT for the upper, as the boundary sources load them."
+                  },
+                  "chamber": {
+                    "$ref": "#/definitions/LocalizedText",
+                    "description": "The chamber's name, e.g. 'Assembly'."
+                  },
+                  "member": {
+                    "$ref": "#/definitions/LocalizedText",
+                    "description": "One member, as a sentence names them after 'Each' or 'your', e.g. 'state Assembly member'."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "countyBoard": {
+          "type": "object",
+          "required": ["name", "member"],
+          "additionalProperties": false,
+          "description": "What the region's counties call their governing board and its members. The platform names them from here (\"Write to your supervisor\"), and says 'county board' and 'board member' for a region that declares none. See opuspopuli#1557.",
+          "properties": {
+            "name": {
+              "$ref": "#/definitions/LocalizedText",
+              "description": "The board, e.g. 'Board of Supervisors'."
+            },
+            "member": {
+              "$ref": "#/definitions/LocalizedText",
+              "description": "One member, as a sentence names them after 'Each' or 'your', e.g. 'supervisor'."
+            }
+          }
         },
         "boundarySources": {
           "$ref": "#/definitions/BoundarySourcesConfig",
