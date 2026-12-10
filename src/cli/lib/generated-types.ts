@@ -425,6 +425,32 @@ export interface DataSourceConfig {
     denominator?: InitiativeDenominator;
   };
   /**
+   * How to read the official title-and-summary document an item of this source links to (its summaryUrl), whose text becomes the measure's summary. The wording is the region's own, so the platform reads it from here and fetches no summary document for a source that declares none. Patterns are regular expressions matched case-insensitively against the document's text with its whitespace collapsed to single spaces. See opuspopuli#1560.
+   */
+  titleAndSummary?: {
+    /**
+     * The boilerplate sentence every such document opens with, stripped so that text shared by every measure doesn't make them all look alike to the embedding.
+     */
+    preamble: string;
+    /**
+     * A measure's title as the region sets it, looked for in the first 600 characters when the preamble is missing. Without it, a document with no preamble is refused.
+     */
+    titlePattern?: string;
+  };
+  /**
+   * Where the legislative digest sits in an item's detail document (its fullText), for a measure with no other summary: the plain-language account counsel writes for the legislature. Patterns are regular expressions matched case-insensitively against the document's text with its whitespace collapsed to single spaces. The platform derives no summary from a source that declares none. See opuspopuli#1560.
+   */
+  legislativeDigest?: {
+    /**
+     * The digest's heading. It should occur once per document.
+     */
+    start: string;
+    /**
+     * What follows the digest: the earliest match ends it, so an alternation lists every way the operative text can begin.
+     */
+    end: string;
+  };
+  /**
    * The state's own initiative rule, on the county_thresholds source whose figures (summed over the counties) are its denominator too: the signatures an initiative statute and a constitutional amendment need statewide. The platform shows them beside a county's figure, so neither the law nor the numbers live in its code. See opuspopuli#1559.
    */
   statewideInitiative?: {

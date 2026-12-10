@@ -683,6 +683,10 @@
         "syncCadence": "0 2 * * 0",
         "contentGoal": "Extract qualified ballot measures with measure ID, title, brief description, and election date",
         "category": "Secretary of State",
+        "legislativeDigest": {
+          "start": "LEGISLATIVE\\s+COUNSE\\S*\\s+DIGEST",
+          "end": "\\bVote:\\s*\\S|\\bResolved\\s+by\\s+the\\b|\\bThe\\s+people\\s+of\\s+the\\s+State\\s+of\\s+California\\b|\\bdo\\s+enact\\s+as\\s+follows\\b|\\bWHEREAS\\b"
+        },
         "hints": [
           "Measures are <p> tags containing <a> links to ballot-measures/pdf/*.pdf",
           "Use CSS selector 'p > a[href*=\"ballot-measures/pdf\"]' to find measure links — the parent <p> is the item",
@@ -705,6 +709,10 @@
         "syncCadence": "0 2 * * *",
         "contentGoal": "Extract currently-circulating proposed statewide ballot initiatives from the California Attorney General's Active Measures list — initiatives that have received a title and summary and are gathering signatures NOW, BEFORE they qualify for the ballot. For each initiative capture: the AG initiative number (e.g. '26-0005'), the official title, the proponent(s), the date the title and summary were issued, and the URL of the full-text PDF (which carries the official ~100-word summary). These are the initiatives whose PHYSICAL signature petitions are being circulated to voters right now, so this is the reference set the petition scanner matches a scanned sheet against.",
         "category": "Attorney General",
+        "titleAndSummary": {
+          "preamble": "The\\s+Attorney\\s+General\\s+of\\s+California\\s+has\\s+prepared\\s+the\\s+following\\s+(?:circulating\\s+)?title\\s+and\\s+summary\\s+of\\s+the\\s+chief\\s+purpose\\s+and\\s+points\\s+of\\s+the\\s+proposed\\s+measure[:.]?",
+          "titlePattern": "\\b(INITIATIVE|REFERENDUM)\\s+(CONSTITUTIONAL\\s+AMENDMENT|STATUTE)"
+        },
         "llmMaxTokens": 32000,
         "llmRequestTimeoutMs": 1200000,
         "hints": [
