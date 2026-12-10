@@ -477,6 +477,46 @@
             "specialElectionShare": ["share"]
           }
         },
+        "titleAndSummary": {
+          "type": "object",
+          "required": ["preamble"],
+          "additionalProperties": false,
+          "description": "How to read the official title-and-summary document an item of this source links to (its summaryUrl), whose text becomes the measure's summary. The wording is the region's own, so the platform reads it from here and fetches no summary document for a source that declares none. Patterns are regular expressions matched case-insensitively against the document's text with its whitespace collapsed to single spaces. See opuspopuli#1560.",
+          "properties": {
+            "preamble": {
+              "type": "string",
+              "minLength": 1,
+              "format": "regex",
+              "description": "The boilerplate sentence every such document opens with, stripped so that text shared by every measure doesn't make them all look alike to the embedding."
+            },
+            "titlePattern": {
+              "type": "string",
+              "minLength": 1,
+              "format": "regex",
+              "description": "A measure's title as the region sets it, looked for in the first 600 characters when the preamble is missing. Without it, a document with no preamble is refused."
+            }
+          }
+        },
+        "legislativeDigest": {
+          "type": "object",
+          "required": ["start", "end"],
+          "additionalProperties": false,
+          "description": "Where the legislative digest sits in an item's detail document (its fullText), for a measure with no other summary: the plain-language account counsel writes for the legislature. Patterns are regular expressions matched case-insensitively against the document's text with its whitespace collapsed to single spaces. The platform derives no summary from a source that declares none. See opuspopuli#1560.",
+          "properties": {
+            "start": {
+              "type": "string",
+              "minLength": 1,
+              "format": "regex",
+              "description": "The digest's heading. It should occur once per document."
+            },
+            "end": {
+              "type": "string",
+              "minLength": 1,
+              "format": "regex",
+              "description": "What follows the digest: the earliest match ends it, so an alternation lists every way the operative text can begin."
+            }
+          }
+        },
         "statewideInitiative": {
           "type": "object",
           "required": ["citation", "url", "statuteShare", "amendmentShare"],
