@@ -315,6 +315,22 @@
         },
         "display": {
           "$ref": "#/definitions/DisplayLayerConfig"
+        },
+        "vintage": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+          "maxLength": 40,
+          "description": "Which map of these features this layer is, where a redistricting keeps the same features under a new map, e.g. 'ab-604'. Two maps of the same districts load side by side: their rows share OCD ids and differ by vintage. Omit for a layer with one map. See opuspopuli#1494."
+        },
+        "validFrom": {
+          "type": "string",
+          "format": "date",
+          "description": "The first day this layer's boundaries are in effect, e.g. '2027-01-03'. Before it, the platform keeps placing addresses in the map it replaces. Omit for a layer in effect from the start."
+        },
+        "validUntil": {
+          "type": "string",
+          "format": "date",
+          "description": "The day this layer's boundaries stop being in effect (exclusive), e.g. '2027-01-03' for a map a redistricting replaces on that date. Omit for a layer in effect indefinitely."
         }
       }
     },
@@ -394,6 +410,26 @@
         "nameTemplate": {
           "type": "string",
           "description": "Template for persisted name (NOT for OCD-ID). ${name} substituted verbatim. Defaults to ${name}."
+        },
+        "vintage": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+          "maxLength": 40,
+          "description": "Which map of these features this layer is, where a redistricting keeps the same features under a new map, e.g. 'ab-604'. Two maps of the same districts load side by side: their rows share OCD ids and differ by vintage. Omit for a layer with one map. See opuspopuli#1494."
+        },
+        "validFrom": {
+          "type": "string",
+          "format": "date",
+          "description": "The first day this layer's boundaries are in effect, e.g. '2027-01-03'. Before it, the platform keeps placing addresses in the map it replaces. Omit for a layer in effect from the start."
+        },
+        "validUntil": {
+          "type": "string",
+          "format": "date",
+          "description": "The day this layer's boundaries stop being in effect (exclusive), e.g. '2027-01-03' for a map a redistricting replaces on that date. Omit for a layer in effect indefinitely."
+        },
+        "drawn": {
+          "type": "boolean",
+          "description": "Draw this layer on the region's maps from its own geometry, where the source publishes no separate display version. The platform simplifies it as it does every display layer. See opuspopuli#1494."
         }
       }
     },

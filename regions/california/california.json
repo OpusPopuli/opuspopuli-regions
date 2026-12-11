@@ -61,7 +61,8 @@
           "nameField": "NAME",
           "fipsPrefix": "cd-",
           "districtField": "CD119",
-          "ocdIdSegment": "/cd:${district}"
+          "ocdIdSegment": "/cd:${district}",
+          "validUntil": "2027-01-03"
         },
         {
           "layer": "Legislative/MapServer",
@@ -133,6 +134,19 @@
         }
       ],
       "geoportalLayers": [
+        {
+          "url": "https://services3.arcgis.com/uknczv4rpevve42E/arcgis/rest/services/AB_604_-_California_Congressional_Districts_2027-2032_as_enacted_by_Proposition_50_view/FeatureServer/0",
+          "outFields": "DISTRICT",
+          "jurisdictionType": "CONGRESSIONAL_DISTRICT",
+          "level": "FEDERAL",
+          "nameField": "DISTRICT",
+          "districtField": "DISTRICT",
+          "ocdIdSegment": "/cd:${district}",
+          "nameTemplate": "Congressional District ${district}",
+          "vintage": "ab-604",
+          "validFrom": "2027-01-03",
+          "drawn": true
+        },
         {
           "url": "https://services1.arcgis.com/jUJYIo9tSA7EHvfZ/arcgis/rest/services/California_Local_Fire_Districts/FeatureServer/0",
           "outFields": "OBJECTID,Name",
