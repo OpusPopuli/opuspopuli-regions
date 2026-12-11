@@ -1045,6 +1045,18 @@ export interface TigerLayerConfig {
    */
   nameTemplate?: string;
   display?: DisplayLayerConfig;
+  /**
+   * Which map of these features this layer is, where a redistricting keeps the same features under a new map, e.g. 'ab-604'. Two maps of the same districts load side by side: their rows share OCD ids and differ by vintage. Omit for a layer with one map. See opuspopuli#1494.
+   */
+  vintage?: string;
+  /**
+   * The first day this layer's boundaries are in effect, e.g. '2027-01-03'. Before it, the platform keeps placing addresses in the map it replaces. Omit for a layer in effect from the start.
+   */
+  validFrom?: string;
+  /**
+   * The day this layer's boundaries stop being in effect (exclusive), e.g. '2027-01-03' for a map a redistricting replaces on that date. Omit for a layer in effect indefinitely.
+   */
+  validUntil?: string;
 }
 /**
  * A second, display-only geometry for the same features: drawn on maps, never used to place an address in a district. Typically the Census cartographic (generalised, shoreline-clipped) version of a TIGER layer. Full TIGER polygons run offshore and fill bays, so a map drawn from them misplaces the coast, and a county's own district plan, which follows the shore, measures short against them. Features are matched to the parent layer's rows by the parent's fipsField and fipsPrefix, and fetched with the parent's `where`.
@@ -1101,4 +1113,24 @@ export interface GeoportalLayerConfig {
    * Template for persisted name (NOT for OCD-ID). ${name} substituted verbatim. Defaults to ${name}.
    */
   nameTemplate?: string;
+  /**
+   * Which map of these features this layer is, where a redistricting keeps the same features under a new map, e.g. 'ab-604'. Two maps of the same districts load side by side: their rows share OCD ids and differ by vintage. Omit for a layer with one map. See opuspopuli#1494.
+   */
+  vintage?: string;
+  /**
+   * The first day this layer's boundaries are in effect, e.g. '2027-01-03'. Before it, the platform keeps placing addresses in the map it replaces. Omit for a layer in effect from the start.
+   */
+  validFrom?: string;
+  /**
+   * The day this layer's boundaries stop being in effect (exclusive), e.g. '2027-01-03' for a map a redistricting replaces on that date. Omit for a layer in effect indefinitely.
+   */
+  validUntil?: string;
+  /**
+   * Draw this layer on the region's maps from its own geometry, where the source publishes no separate display version. The platform simplifies it as it does every display layer. Its rows are told apart from another display layer's of the same type by fipsPrefix, as a TIGER display layer's are. See opuspopuli#1494.
+   */
+  drawn?: boolean;
+  /**
+   * The source's name as a map credits it, for a drawn layer, e.g. 'AB 604 Congressional Districts, California State Geoportal'.
+   */
+  sourceName?: string;
 }
