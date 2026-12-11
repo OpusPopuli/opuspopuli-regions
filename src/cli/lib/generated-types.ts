@@ -1126,7 +1126,11 @@ export interface GeoportalLayerConfig {
    */
   validUntil?: string;
   /**
-   * Draw this layer on the region's maps from its own geometry, where the source publishes no separate display version. The platform simplifies it as it does every display layer. See opuspopuli#1494.
+   * Draw this layer on the region's maps from its own geometry, where the source publishes no separate display version. The platform simplifies it as it does every display layer. Its rows are told apart from another display layer's of the same type by fipsPrefix, as a TIGER display layer's are. See opuspopuli#1494.
    */
   drawn?: boolean;
+  /**
+   * The source's name as a map credits it, for a drawn layer, e.g. 'AB 604 Congressional Districts, California State Geoportal'.
+   */
+  sourceName?: string;
 }

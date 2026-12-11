@@ -140,12 +140,15 @@
           "jurisdictionType": "CONGRESSIONAL_DISTRICT",
           "level": "FEDERAL",
           "nameField": "DISTRICT",
+          "fipsField": "DISTRICT",
+          "fipsPrefix": "ab604-cd-",
           "districtField": "DISTRICT",
           "ocdIdSegment": "/cd:${district}",
           "nameTemplate": "Congressional District ${district}",
           "vintage": "ab-604",
           "validFrom": "2027-01-03",
-          "drawn": true
+          "drawn": true,
+          "sourceName": "AB 604 Congressional Districts, California State Geoportal"
         },
         {
           "url": "https://services1.arcgis.com/jUJYIo9tSA7EHvfZ/arcgis/rest/services/California_Local_Fire_Districts/FeatureServer/0",

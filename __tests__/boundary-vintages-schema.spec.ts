@@ -9,6 +9,7 @@
 import { join } from 'node:path';
 import { readFileSync } from 'node:fs';
 import { validateRegionFile } from '../src/cli/lib/schema-validator';
+import { displayLayerClashes } from '../src/cli/lib/display-layers';
 
 const schemaPath = join(__dirname, '..', 'schema', 'region-plugin.schema.json');
 
@@ -105,5 +106,45 @@ describe("California's congressional maps (#1494)", () => {
     for (const layer of congress) {
       expect(layer.ocdIdSegment).toBe('/cd:${district}');
     }
+  });
+});
+
+describe('a drawn layer among the display layers (#1494)', () => {
+  const tiger = {
+    layer: 'Legislative/MapServer',
+    outFields: 'GEOID,NAME',
+    jurisdictionType: 'CONGRESSIONAL_DISTRICT',
+    level: 'FEDERAL',
+    nameField: 'NAME',
+    fipsPrefix: 'cd-',
+    display: {
+      url: 'https://tiger.example.gov/MapServer',
+      layerName: 'CD 500K',
+    },
+  };
+  const config = (drawnPrefix?: string) => ({
+    config: {
+      boundarySources: {
+        tigerLayers: [tiger],
+        geoportalLayers: [
+          {
+            ...LAYER,
+            drawn: true,
+            sourceName: 'New map',
+            ...(drawnPrefix === undefined ? {} : { fipsPrefix: drawnPrefix }),
+          },
+        ],
+      },
+    },
+  });
+
+  it('claims its own rows by a prefix of its own', () => {
+    expect(displayLayerClashes([config('ab604-cd-')])).toEqual([]);
+  });
+
+  it('clashes with the map it replaces when it has no prefix', () => {
+    expect(displayLayerClashes([config()])).toEqual([
+      expect.stringContaining("'New map'"),
+    ]);
   });
 });

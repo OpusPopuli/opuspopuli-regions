@@ -17,15 +17,34 @@ interface LayerLike {
   jurisdictionType: string;
   fipsPrefix?: string;
   display?: { layerName: string };
+  /** A geoportal layer drawn from its own geometry (#1494). */
+  drawn?: boolean;
+  sourceName?: string;
+  url?: string;
+}
+
+/** How a layer is named in a clash message. */
+function labelOf(layer: LayerLike): string {
+  return layer.display?.layerName ?? layer.sourceName ?? layer.url ?? '';
 }
 
 /** One message per pair of display layers that claim the same rows. */
 export function displayLayerClashes(configs: unknown[]): string[] {
   const layers = configs.flatMap((c) => {
-    const tiger = (
-      c as { config?: { boundarySources?: { tigerLayers?: LayerLike[] } } }
-    )?.config?.boundarySources?.tigerLayers;
-    return (tiger ?? []).filter((l) => l.display);
+    const sources = (
+      c as {
+        config?: {
+          boundarySources?: {
+            tigerLayers?: LayerLike[];
+            geoportalLayers?: LayerLike[];
+          };
+        };
+      }
+    )?.config?.boundarySources;
+    return [
+      ...(sources?.tigerLayers ?? []).filter((l) => l.display),
+      ...(sources?.geoportalLayers ?? []).filter((l) => l.drawn),
+    ];
   });
   const clashes: string[] = [];
   layers.forEach((a, i) => {
@@ -35,8 +54,8 @@ export function displayLayerClashes(configs: unknown[]): string[] {
       const pb = b.fipsPrefix ?? '';
       if (pa.startsWith(pb) || pb.startsWith(pa)) {
         clashes.push(
-          `${a.jurisdictionType} display layers '${a.display?.layerName}' (fipsPrefix '${pa}') and ` +
-            `'${b.display?.layerName}' (fipsPrefix '${pb}') claim the same rows — give each a distinct, ` +
+          `${a.jurisdictionType} display layers '${labelOf(a)}' (fipsPrefix '${pa}') and ` +
+            `'${labelOf(b)}' (fipsPrefix '${pb}') claim the same rows — give each a distinct, ` +
             'non-overlapping fipsPrefix',
         );
       }
