@@ -1,3 +1,5 @@
+import { boundaryLayersOf } from './boundary-layers.js';
+
 /**
  * Boundary layers whose rows could take the same code (opuspopuli#1526).
  *
@@ -69,20 +71,8 @@ export function boundaryCodeClashes(configs: unknown[]): string[] {
   // Both kinds of layer write the same code column. A geoportal layer
   // without a fipsField writes no code, so it can't collide.
   const layers = configs.flatMap((c) => {
-    const sources = (
-      c as {
-        config?: {
-          boundarySources?: {
-            tigerLayers?: LayerLike[];
-            geoportalLayers?: LayerLike[];
-          };
-        };
-      }
-    )?.config?.boundarySources;
-    return [
-      ...(sources?.tigerLayers ?? []),
-      ...(sources?.geoportalLayers ?? []).filter((l) => l.fipsField),
-    ];
+    const { tiger, geoportal } = boundaryLayersOf<LayerLike>(c);
+    return [...tiger, ...geoportal.filter((l) => l.fipsField)];
   });
   const clashes: string[] = [];
   layers.forEach((a, i) => {

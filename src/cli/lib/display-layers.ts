@@ -1,3 +1,5 @@
+import { boundaryLayersOf } from './boundary-layers.js';
+
 /**
  * Display layers whose rows can't be told apart (opuspopuli#1475).
  *
@@ -31,19 +33,10 @@ function labelOf(layer: LayerLike): string {
 /** One message per pair of display layers that claim the same rows. */
 export function displayLayerClashes(configs: unknown[]): string[] {
   const layers = configs.flatMap((c) => {
-    const sources = (
-      c as {
-        config?: {
-          boundarySources?: {
-            tigerLayers?: LayerLike[];
-            geoportalLayers?: LayerLike[];
-          };
-        };
-      }
-    )?.config?.boundarySources;
+    const { tiger, geoportal } = boundaryLayersOf<LayerLike>(c);
     return [
-      ...(sources?.tigerLayers ?? []).filter((l) => l.display),
-      ...(sources?.geoportalLayers ?? []).filter((l) => l.drawn),
+      ...tiger.filter((l) => l.display),
+      ...geoportal.filter((l) => l.drawn),
     ];
   });
   const clashes: string[] = [];
