@@ -612,15 +612,64 @@
           "Footnote stars follow some counties' names (* Voter's Choice Act, ** all mail): labelCleanup removes them",
           "Registered voters and total voters reconcile to the State Total row. That row prints no percentages, so the state has no turnout figure here",
           "Terms: a public record of the Secretary of State",
-          "The November 3, 2026 general is certified on December 11, 2026: add it as its own source (vintage 'November 3, 2026 general', asOf 2026-11-03), which then reads as the latest; the primary's rows are kept"
+          "Kept beside the November 3, 2026 general, which reads as the latest; these rows stay as the primary's record"
         ]
       },
       {
-        "url": "https://elections.cdn.sos.ca.gov/sov/2022-general/sov/19-governor.xlsx",
+        "url": "https://elections.cdn.sos.ca.gov/statewide-elections/2026-general/sov/03-voter-participation-stats-by-county.pdf",
+        "dataType": "county_statistics",
+        "syncCadence": "0 4 15 * *",
+        "sourceType": "bulk_download",
+        "contentGoal": "How many of each county's registered voters cast a ballot in the November 3, 2026 general, from the Statement of Vote certified December 11, 2026",
+        "category": "California Secretary of State, Statement of Vote",
+        "bulk": {
+          "format": "pdf",
+          "xlsx": {
+            "labelColumn": 0,
+            "labelCleanup": "\\s*\\*+$",
+            "excludeLabels": ["State Total"],
+            "columns": 9
+          }
+        },
+        "statistics": {
+          "vintage": "November 3, 2026 general",
+          "asOf": "2026-11-03",
+          "metrics": [
+            {
+              "metric": "registered_voters",
+              "unit": "people",
+              "valueColumn": 3
+            },
+            {
+              "metric": "ballots_cast",
+              "unit": "people",
+              "valueColumn": 6
+            },
+            {
+              "metric": "turnout_registered",
+              "unit": "percent",
+              "valueColumn": 8,
+              "additive": false,
+              "ratioOf": {
+                "numerator": "ballots_cast",
+                "denominator": "registered_voters"
+              }
+            }
+          ]
+        },
+        "hints": [
+          "The same table 3 as the June primary's, laid out identically (checked against the certified PDF): precincts 1, eligible 2, registered 3, precinct voters 4, vote-by-mail voters 5, total voters 6, VBM share 7, turnout of registered 8, turnout of eligible 9",
+          "The 2026 general's files are under statewide-elections/2026-general/sov/, not sov/2026-general/sov/ as the primary's are",
+          "Registered voters and total voters reconcile to the State Total row: 23,273,590 registered, 13,532,557 voted",
+          "Terms: a public record of the Secretary of State"
+        ]
+      },
+      {
+        "url": "https://elections.cdn.sos.ca.gov/statewide-elections/2026-general/sov/20-gov.xlsx",
         "dataType": "county_thresholds",
         "syncCadence": "0 4 15 * *",
         "sourceType": "bulk_download",
-        "contentGoal": "County totals for every gubernatorial candidate at the November 2022 general — the Elections Code §9118 denominator for a county initiative",
+        "contentGoal": "County totals for every gubernatorial candidate at the November 3, 2026 general, as certified on December 11, 2026 — the Elections Code §9118 denominator for a county initiative",
         "category": "Statement of Vote — Governor",
         "legalBasis": {
           "citation": "California Elections Code §9118",
@@ -645,7 +694,7 @@
             "skipRowPattern": "^\\s*Percent",
             "excludeLabels": ["State Totals"],
             "sumAllValueColumns": true,
-            "electionYear": 2022
+            "electionYear": 2026
           }
         },
         "hints": [
@@ -653,9 +702,11 @@
           "§9118 counts votes cast for ALL candidates, NOT the winner's total — sumAllValueColumns is load-bearing, not a convenience",
           "The State Totals row is reconciled against the sum of the 58 counties before being excluded; a mismatch aborts the load",
           "Column A of the header rows is empty because candidate names start at column B, above the county labels",
-          "Update after the November 2026 gubernatorial general — the URL carries the cycle",
+          "The certified November 3, 2026 general (Statement of Vote certified December 11, 2026): 13,321,286 votes for governor across the 58 counties, which reconcile to State Totals. Becerra 8,746,867 + Hilton 4,574,419, as the Statement of Vote summary gives them",
+          "The file's name and folder change with each cycle: 2022's was sov/2022-general/sov/19-governor.xlsx, 2026's is statewide-elections/2026-general/sov/20-gov.xlsx. Read the Statement of Vote page for the next one; never load unofficial counts",
+          "Checked against a registrar: Orange County's handbook gives its November 2022 governor vote as 956,940, which this source read from the 2022 file. For 2026 it reads 1,152,985 (115,299 signatures)",
           "legalBasis.share is §9118's 10%; specialElectionShare is its 20%, which compels a special election. Counties are rounded up, so a requirement is never stated below the law",
-          "statewideInitiative is art. II §8(b): 5% for a statute, 8% for an amendment, of the same votes summed over the 58 counties. Rounded to the nearest signature, as the Secretary of State publishes them: 10,933,018 votes in 2022 give 546,651 and 874,641"
+          "statewideInitiative is art. II §8(b): 5% for a statute, 8% for an amendment, of the same votes summed over the 58 counties. Rounded to the nearest signature, as the Secretary of State publishes them: 10,933,018 votes in 2022 gave 546,651 and 874,641; 13,321,286 in 2026 give 666,064 and 1,065,703"
         ]
       },
       {
