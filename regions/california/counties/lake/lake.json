@@ -2,7 +2,7 @@
   "name": "california-lake",
   "displayName": "Lake County",
   "description": "Lake County civic data from official county government websites",
-  "version": "0.2.2",
+  "version": "0.3.0",
   "config": {
     "regionId": "california-lake",
     "regionName": "Lake County",
@@ -13,50 +13,237 @@
     "stateCode": "CA",
     "dataSources": [
       {
-        "url": "https://www.lakecountyca.gov/AgendaCenter",
+        "url": "https://webapi.legistar.com/v1/countyoflake/events",
         "dataType": "meetings",
         "category": "Board of Supervisors",
-        "contentGoal": "Extract scheduled and past Lake County Board of Supervisors meetings — meeting date, time, location, agenda PDF link, and minutes link when available. Each item should yield one Meeting record with externalId (date + body slug), title, body ('Lake County Board of Supervisors'), scheduledAt (combined date + time), location, agendaUrl, minutesUrl.",
-        "hints": [
-          "Lake County Board of Supervisors publishes meeting agendas at this URL",
-          "Use these EXACT field names: externalId, title, body, scheduledAt, location, agendaUrl, minutesUrl",
-          "Past meetings and upcoming meetings may live on the same page or on tabbed/paginated sections — capture both when present"
-        ]
+        "sourceType": "api",
+        "contentGoal": "Lake County Board of Supervisors and commission meetings from the county's Legistar Web API — date, time, location and agenda PDF. The county's Agenda Center directs Board of Supervisors and Planning Commission meetings to Legistar (client 'countyoflake'; 'lakecounty' is Lake County, Illinois).",
+        "api": {
+          "resultsPath": "$",
+          "queryParams": {
+            "$orderby": "EventDate desc"
+          },
+          "pagination": {
+            "type": "offset",
+            "pageParam": "$skip",
+            "limitParam": "$top",
+            "limit": 100,
+            "maxPages": 20
+          },
+          "fieldMappings": {
+            "EventBodyName": "body",
+            "EventLocation": "location",
+            "EventAgendaFile": "agendaUrl"
+          },
+          "compositeFields": {
+            "externalId": "california-lake-legistar-{EventId}",
+            "title": "{body} — {EventDate:date}",
+            "scheduledAt": {
+              "template": "{EventDate:date} {EventTime}",
+              "timezone": "America/Los_Angeles"
+            }
+          }
+        }
       },
       {
         "url": "https://www.lakecountyca.gov/1116/Board-of-Supervisors",
         "dataType": "representatives",
         "category": "Board of Supervisors",
-        "contentGoal": "Extract Lake County Board of Supervisors members — name, district number, party affiliation if listed, photo URL, contact info (phone, email, district office address), and profile page link. Construct externalId as 'california-lake-supervisor-{district}' using the district number.",
-        "hints": [
-          "externalId: construct as 'california-lake-supervisor-{district}' using the district number",
-          "The page is a single record detail view for the 'Board of Supervisors' entity, indicated by the breadcrumb 'Board of Supervisors' and the page title.",
-          "Representative data is likely contained within the main content area defined by the class 'pageContent cpGrid cpGrid24' and the 'fr-view' container.",
-          "The HTML provided is truncated ('<!-- [truncated] -->'), so evidence for specific representative fields (name, photo) is currently missing from the snippet.",
-          "The 'externalId' field requires a construction rule based on the page ID (1116) or a specific representative ID found in the full HTML."
-        ]
+        "contentGoal": "Lake County Board of Supervisors — one member per supervisorial district, from the county's Board of Supervisors page, which carries a staff-directory card for each supervisor (name, district, email, phone, photo).",
+        "sourceType": "html_scrape",
+        "staticManifest": {
+          "containerSelector": "#moduleContent",
+          "itemSelector": "li.widgetItem.h-card",
+          "fieldMappings": [
+            {
+              "fieldName": "name",
+              "selector": "h3.p-name",
+              "extractionMethod": "text",
+              "transform": {
+                "type": "name_format",
+                "params": {}
+              },
+              "required": true
+            },
+            {
+              "fieldName": "chamber",
+              "selector": "",
+              "extractionMethod": "constant",
+              "defaultValue": "Board of Supervisors",
+              "required": true
+            },
+            {
+              "fieldName": "district",
+              "selector": ".p-job-title",
+              "extractionMethod": "text",
+              "transform": {
+                "type": "regex_replace",
+                "params": {
+                  "pattern": ".*District\\s*(\\d+).*",
+                  "replacement": "$1"
+                }
+              },
+              "required": true
+            },
+            {
+              "fieldName": "externalId",
+              "selector": "",
+              "extractionMethod": "composite",
+              "template": "california-lake-supervisor-{district}",
+              "required": true
+            },
+            {
+              "fieldName": "photoUrl",
+              "selector": "img.u-photo",
+              "extractionMethod": "attribute",
+              "attribute": "src",
+              "transform": {
+                "type": "url_resolve",
+                "params": {
+                  "base": "https://www.lakecountyca.gov"
+                }
+              },
+              "required": false
+            },
+            {
+              "fieldName": "contactInfo.email",
+              "selector": ".u-email a",
+              "extractionMethod": "attribute",
+              "attribute": "href",
+              "transform": {
+                "type": "regex_replace",
+                "params": {
+                  "pattern": "^mailto:",
+                  "replacement": ""
+                }
+              },
+              "required": false
+            },
+            {
+              "fieldName": "contactInfo.website",
+              "selector": ".p-link a",
+              "extractionMethod": "attribute",
+              "attribute": "href",
+              "transform": {
+                "type": "url_resolve",
+                "params": {
+                  "base": "https://www.lakecountyca.gov"
+                }
+              },
+              "required": false
+            },
+            {
+              "fieldName": "contactInfo.offices",
+              "selector": ".p-tel",
+              "extractionMethod": "structured",
+              "required": false,
+              "children": {
+                "name": {
+                  "extractionMethod": "text",
+                  "transform": {
+                    "type": "regex_replace",
+                    "params": {
+                      "pattern": "^.*$",
+                      "replacement": "Board of Supervisors"
+                    }
+                  }
+                },
+                "phone": {
+                  "selector": "a",
+                  "extractionMethod": "text"
+                }
+              }
+            }
+          ]
+        }
       },
       {
-        "url": "https://www.lakecountyca.gov/882/Current-Elections",
+        "url": "https://www.lakecountyca.gov/818/Registrar-of-Voters",
         "dataType": "propositions",
-        "category": "Ballot Measures",
-        "contentGoal": "Extract current and past ballot measures for Lake County — measure identifier (letter/number), full title, election date, sponsoring jurisdiction, measure type (bond, tax, initiative, ordinance, charter amendment, etc.), summary description, and official outcome (passed/failed) where available.",
+        "category": "Ballot Measures — Voter's Pamphlet",
+        "contentGoal": "Lake County local ballot measures, each with its section of the county Voter's Pamphlet. The seed URL is the Registrar of Voters hub, which lists the current election and every past election since 2018, each on its own page; linkDiscovery follows the five most recent. Each election page has a 'Local Measures' section linking one PDF per measure — the pamphlet pages carrying the ballot question, the measure text, the impartial analysis and the arguments. Each measure yields externalId, title, electionDate, status and detailUrl; detailUrl is what the pipeline turns into fullText.",
+        "sourceType": "html_scrape",
+        "staticManifest": {
+          "containerSelector": "#moduleContent",
+          "itemSelector": "a:contains(\"Measure\"):not(:contains(\"Notice\")):not(:contains(\"Calendar\")):not(:contains(\"Arguments\")):not(:contains(\"Measures\"))",
+          "fieldMappings": [
+            {
+              "fieldName": "electionDate",
+              "selector": "h1",
+              "extractionMethod": "text",
+              "scope": "container",
+              "transform": {
+                "type": "date_parse"
+              },
+              "required": true
+            },
+            {
+              "fieldName": "measureLetter",
+              "selector": "a",
+              "extractionMethod": "regex",
+              "regexPattern": "Measure\\s*[\"“”']*([A-Z]{1,2})[\"“”']*\\s*$",
+              "regexGroup": 1,
+              "required": true
+            },
+            {
+              "fieldName": "detailUrl",
+              "selector": "a",
+              "extractionMethod": "attribute",
+              "attribute": "href",
+              "transform": {
+                "type": "url_resolve",
+                "params": {
+                  "base": "https://www.lakecountyca.gov"
+                }
+              },
+              "required": true
+            },
+            {
+              "fieldName": "externalId",
+              "selector": "",
+              "extractionMethod": "composite",
+              "template": "california-lake-{electionDate:date}-measure-{measureLetter:lower}",
+              "required": true
+            },
+            {
+              "fieldName": "title",
+              "selector": "a",
+              "extractionMethod": "text",
+              "transform": {
+                "type": "regex_replace",
+                "params": {
+                  "pattern": "[\"“”]",
+                  "replacement": ""
+                }
+              },
+              "required": true
+            },
+            {
+              "fieldName": "status",
+              "selector": "",
+              "extractionMethod": "constant",
+              "defaultValue": "pending",
+              "required": false
+            }
+          ]
+        },
+        "linkDiscovery": {
+          "steps": [
+            {
+              "textPattern": "^\\w+ \\d{1,2}, \\d{4},? .*(Election|Primary)",
+              "hrefPattern": "^https://www\\.lakecountyca\\.gov/\\d+/[^/]+$",
+              "select": "all"
+            }
+          ],
+          "maxLeafPages": 5
+        },
         "hints": [
-          "Lake County Registrar of Voters publishes ballot measures at this URL",
-          "Extract current and past ballot measures — measure letter/number, title, election date, jurisdiction (county, city, district), measure type (bond, tax, initiative, etc.), short description, and outcome when available",
-          "Use these EXACT field names: externalId, title, electionDate, jurisdiction, measureType, description, outcome"
-        ]
-      },
-      {
-        "url": "https://www.lakecountyca.gov/1635/Candidates-Campaign-Finance-Information",
-        "dataType": "campaign_finance",
-        "category": "Campaign Disclosure",
-        "contentGoal": "Extract campaign finance disclosure filings for Lake County — committee name, filer type (candidate/measure committee), election, total contributions received, total expenditures made, and top contributors with amounts.",
-        "hints": [
-          "Lake County campaign finance disclosure portal",
-          "Extract campaign finance filings — committee name, candidate or measure supported/opposed, filing date, total contributions, total expenditures, top contributors (name, amount), and reporting period",
-          "Use these EXACT field names: committeeId, committeeName, candidateOrMeasure, filingDate, totalContributions, totalExpenditures, reportingPeriod",
-          "NOTE: UNCERTAIN — No NetFile portal found for Lake County."
+          "The Registrar hub lists elections newest first (current, then past), so maxLeafPages 5 takes the latest five. Mid-cycle an election page has no measures yet (March 2027 carried only a filing calendar on 2026-12-17); a leaf with zero measures is expected, not drift.",
+          "Election pages are hand-edited and lay out their 'Local Measures' sections differently (h2 or h3 headings, nested lists, inline styles), so the item is the measure's own link, not a heading or row. The :not(:contains(...)) filters remove the other links that mention measures: filing calendars, 'Notice of Date Fixed for Submitting Arguments', 'Arguments Deadlines' and 'Local County Measures'.",
+          "The measure letter comes from the END of the link text ('School Bond Measure C', 'Kelseyville USD Measure \"R\"', 'County of Lake Advisory Measure \"U\"'); a link that does not end in a letter yields no letter and therefore no externalId.",
+          "Links are root-relative ('/DocumentCenter/View/17942') and the page has no <base href>, hence url_resolve. DocumentCenter refuses HEAD with a 404; GET returns the PDF.",
+          "status is 'pending' because this page lists what was on the ballot; results are published separately.",
+          "Verified with the real extractor on 2026-12-17: Nov 2026 C, D; Jun 2026 A, B; Nov 2025 none; Nov 2024 R, S, T, U; Mar 2024 Q — no stray items."
         ]
       }
     ]
