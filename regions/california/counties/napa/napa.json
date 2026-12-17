@@ -2,7 +2,7 @@
   "name": "california-napa",
   "displayName": "Napa County",
   "description": "Napa County civic data from official county government websites",
-  "version": "0.2.2",
+  "version": "0.3.0",
   "config": {
     "regionId": "california-napa",
     "regionName": "Napa County",
@@ -11,29 +11,78 @@
     "description": "Napa County civic data from official county government websites",
     "timezone": "America/Los_Angeles",
     "stateCode": "CA",
+    "boundarySources": {
+      "ocdIdPrefix": "ocd-division/country:us/state:ca/county:napa",
+      "geoportalLayers": [
+        {
+          "url": "https://gis.napacounty.gov/arcgis/rest/services/Hosted/Supervisor_Districts_2022/FeatureServer/0",
+          "outFields": "sup_dist,supervisor",
+          "jurisdictionType": "COUNTY_SUPERVISOR_DISTRICT",
+          "level": "COUNTY",
+          "nameField": "sup_dist",
+          "districtField": "sup_dist",
+          "fipsField": "sup_dist",
+          "fipsPrefix": "sup-06055-",
+          "ocdIdSegment": "/supervisorial_district:${district}",
+          "nameTemplate": "Napa County Supervisorial District ${district}"
+        }
+      ]
+    },
     "dataSources": [
       {
-        "url": "https://www.countyofnapa.org/AgendaCenter",
+        "url": "https://webapi.legistar.com/v1/napa/events",
         "dataType": "meetings",
         "category": "Board of Supervisors",
-        "contentGoal": "Extract scheduled and past Napa County Board of Supervisors meetings — meeting date, time, location, agenda PDF link, and minutes link when available. Each item should yield one Meeting record with externalId (date + body slug), title, body ('Napa County Board of Supervisors'), scheduledAt (combined date + time), location, agendaUrl, minutesUrl.",
-        "hints": [
-          "Napa County Board of Supervisors publishes meeting agendas at this URL",
-          "Use these EXACT field names: externalId, title, body, scheduledAt, location, agendaUrl, minutesUrl",
-          "Past meetings and upcoming meetings may live on the same page or on tabbed/paginated sections — capture both when present"
-        ]
+        "sourceType": "api",
+        "contentGoal": "Napa County Board of Supervisors and commission meetings from the county's Legistar Web API — date, time, location and agenda PDF. The county website (napacounty.gov) refuses automated requests, so meetings come from Legistar, which the county publishes to.",
+        "api": {
+          "resultsPath": "$",
+          "queryParams": {
+            "$orderby": "EventDate desc"
+          },
+          "pagination": {
+            "type": "offset",
+            "pageParam": "$skip",
+            "limitParam": "$top",
+            "limit": 100,
+            "maxPages": 20
+          },
+          "fieldMappings": {
+            "EventBodyName": "body",
+            "EventLocation": "location",
+            "EventAgendaFile": "agendaUrl"
+          },
+          "compositeFields": {
+            "externalId": "california-napa-legistar-{EventId}",
+            "title": "{body} — {EventDate:date}",
+            "scheduledAt": {
+              "template": "{EventDate:date} {EventTime}",
+              "timezone": "America/Los_Angeles"
+            }
+          }
+        }
       },
       {
-        "url": "https://www.countyofnapa.org/2116/Board-of-Supervisors",
+        "url": "https://gis.napacounty.gov/arcgis/rest/services/Hosted/Supervisor_Districts_2022/FeatureServer/0/query",
         "dataType": "representatives",
         "category": "Board of Supervisors",
-        "contentGoal": "Extract Napa County Board of Supervisors members — name, district number, party affiliation if listed, photo URL, contact info (phone, email, district office address), and profile page link. Construct externalId as 'california-napa-supervisor-{district}' using the district number.",
-        "hints": [
-          "Most California counties have 5 supervisors; do not hardcode the count — extract whatever the page lists.",
-          "Use these EXACT field names: externalId, name, district, party (optional), photoUrl, detailUrl",
-          "Districts are numeric (e.g., \"1\", \"2\") — strip any \"District\" prefix label from extracted values",
-          "externalId: construct externalId as 'california-napa-supervisor-{district}' using the district number"
-        ]
+        "sourceType": "api",
+        "contentGoal": "Napa County Board of Supervisors — one member per supervisorial district, from the county GIS district layer, which names the sitting supervisor of each district. The county website (napacounty.gov) refuses automated requests.",
+        "api": {
+          "resultsPath": "features",
+          "queryParams": {
+            "where": "1=1",
+            "outFields": "sup_dist,supervisor,district_info_url",
+            "returnGeometry": "false",
+            "f": "json"
+          },
+          "compositeFields": {
+            "externalId": "california-napa-supervisor-{attributes.sup_dist}",
+            "name": "{attributes.supervisor}",
+            "district": "{attributes.sup_dist}",
+            "website": "{attributes.district_info_url}"
+          }
+        }
       },
       {
         "url": "https://www.napacounty.gov/396/Elections",
