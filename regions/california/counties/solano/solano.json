@@ -2,7 +2,7 @@
   "name": "california-solano",
   "displayName": "Solano County",
   "description": "Solano County civic data from official county government websites",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "config": {
     "regionId": "california-solano",
     "regionName": "Solano County",
@@ -13,51 +13,217 @@
     "stateCode": "CA",
     "dataSources": [
       {
-        "url": "https://solanocounty.legistar.com/Calendar.aspx",
+        "url": "https://webapi.legistar.com/v1/solano/events",
         "dataType": "meetings",
         "category": "Board of Supervisors",
-        "contentGoal": "Extract scheduled and past Solano County Board of Supervisors meetings — meeting date, time, location, agenda PDF link, and minutes link when available. Each item should yield one Meeting record with externalId (date + body slug), title, body ('Solano County Board of Supervisors'), scheduledAt (combined date + time), location, agendaUrl, minutesUrl.",
-        "hints": [
-          "Solano County Board of Supervisors publishes meeting agendas at this URL",
-          "Use these EXACT field names: externalId, title, body, scheduledAt, location, agendaUrl, minutesUrl",
-          "Past meetings and upcoming meetings may live on the same page or on tabbed/paginated sections — capture both when present"
-        ]
+        "sourceType": "api",
+        "contentGoal": "Solano County Board of Supervisors and commission meetings from the county's Legistar Web API — date, time, location and agenda PDF. Client 'solano' (the calendar host is solanocounty.legistar.com, but the Web API answers only to 'solano'; any other name gets an Akamai 403 indistinguishable from a block).",
+        "api": {
+          "resultsPath": "$",
+          "queryParams": {
+            "$orderby": "EventDate desc",
+            "$filter": "EventBodyName ne 'FNL Mock BOS Meeting'"
+          },
+          "pagination": {
+            "type": "offset",
+            "pageParam": "$skip",
+            "limitParam": "$top",
+            "limit": 100,
+            "maxPages": 20
+          },
+          "fieldMappings": {
+            "EventBodyName": "body",
+            "EventLocation": "location",
+            "EventAgendaFile": "agendaUrl"
+          },
+          "compositeFields": {
+            "externalId": "california-solano-legistar-{EventId}",
+            "title": "{body} — {EventDate:date}",
+            "scheduledAt": {
+              "template": "{EventDate:date} {EventTime}",
+              "timezone": "America/Los_Angeles"
+            }
+          }
+        }
       },
       {
-        "url": "https://www.solanocounty.com/depts/bos/default.asp",
+        "url": "https://www.solanocounty.gov/government/board-supervisors",
         "dataType": "representatives",
         "category": "Board of Supervisors",
-        "contentGoal": "Extract Solano County Board of Supervisors members — name, district number, party affiliation if listed, photo URL, contact info (phone, email, district office address), and profile page link. Construct externalId as 'california-solano-supervisor-{district}' using the district number.",
-        "hints": [
-          "externalId: construct as 'california-solano-supervisor-{district}' using the district number",
-          "Representatives are listed in a grid structure with class 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3'.",
-          "Each representative card is wrapped in an <a> tag with class 'group flex h-full' containing the detailUrl.",
-          "The 'name' and 'district' are found within an <h3> element inside a div with class 'calc-card'.",
-          "The 'photoUrl' is located in an <img> tag within the same card, utilizing a 'srcset' attribute for resolution."
-        ]
+        "sourceType": "html_scrape",
+        "contentGoal": "Solano County Board of Supervisors — one member per supervisorial district, from the Board of Supervisors page, which carries a card per supervisor (name and district in the heading, photo, profile link). The bio comes from each profile page via detailFields. No email: profile pages list staff aides beside the supervisor, and District 1 lists only aides, so no selector names the supervisor's own address.",
+        "staticManifest": {
+          "containerSelector": "main",
+          "itemSelector": "a[href*=\"/board-members/\"]",
+          "fieldMappings": [
+            {
+              "fieldName": "name",
+              "selector": "h3",
+              "extractionMethod": "text",
+              "transform": {
+                "type": "regex_replace",
+                "params": {
+                  "pattern": "^\\s*(.*?)\\s*-\\s*District\\s*\\d+\\s*$",
+                  "replacement": "$1"
+                }
+              },
+              "required": true
+            },
+            {
+              "fieldName": "chamber",
+              "selector": "",
+              "extractionMethod": "constant",
+              "defaultValue": "Board of Supervisors",
+              "required": true
+            },
+            {
+              "fieldName": "district",
+              "selector": "h3",
+              "extractionMethod": "text",
+              "transform": {
+                "type": "regex_replace",
+                "params": {
+                  "pattern": ".*District\\s*(\\d+).*",
+                  "replacement": "$1"
+                }
+              },
+              "required": true
+            },
+            {
+              "fieldName": "externalId",
+              "selector": "",
+              "extractionMethod": "composite",
+              "template": "california-solano-supervisor-{district}",
+              "required": true
+            },
+            {
+              "fieldName": "photoUrl",
+              "selector": "img",
+              "extractionMethod": "attribute",
+              "attribute": "src",
+              "transform": {
+                "type": "regex_replace",
+                "params": {
+                  "pattern": "^(/_next/image\\?url=[^&]+).*$",
+                  "replacement": "https://www.solanocounty.gov$1&w=384&q=75"
+                }
+              },
+              "required": false
+            },
+            {
+              "fieldName": "contactInfo.website",
+              "selector": "a",
+              "extractionMethod": "attribute",
+              "attribute": "href",
+              "transform": {
+                "type": "url_resolve",
+                "params": {
+                  "base": "https://www.solanocounty.gov"
+                }
+              },
+              "required": false
+            }
+          ]
+        },
+        "detailFields": {
+          "bio": "main .rich-text"
+        }
       },
       {
-        "url": "https://www.solanocounty.com/depts/rov/faqs/registrar_of_voters_%E2%80%93_current_election_info.asp",
+        "url": "https://www.solanocounty.gov/government/registrar-voters/current-election-information",
         "dataType": "propositions",
-        "category": "Ballot Measures",
-        "contentGoal": "Extract current and past ballot measures for Solano County — measure identifier (letter/number), full title, election date, sponsoring jurisdiction, measure type (bond, tax, initiative, ordinance, charter amendment, etc.), summary description, and official outcome (passed/failed) where available.",
+        "category": "Ballot Measures — Impartial Analysis",
+        "contentGoal": "Solano County local ballot measures for the current election, each with its impartial analysis. The Registrar's Current Election page lists every local measure with a row of PDFs — resolution or full text, impartial analysis, tax rate statement, arguments and rebuttals. One item per measure is read from its 'Impartial Analysis' link, which every measure has exactly once; that PDF is the plain-language account of what the measure does and becomes fullText via detailUrl.",
+        "sourceType": "html_scrape",
+        "staticManifest": {
+          "containerSelector": "main",
+          "itemSelector": "a:contains(\"Impartial Analysis\")",
+          "fieldMappings": [
+            {
+              "fieldName": "electionDate",
+              "selector": "h2",
+              "extractionMethod": "text",
+              "scope": "container",
+              "transform": {
+                "type": "date_parse"
+              },
+              "required": true
+            },
+            {
+              "fieldName": "measureLetter",
+              "selector": "a",
+              "extractionMethod": "regex",
+              "regexPattern": "^\\s*Measure\\s+([A-Z]{1,2})\\b",
+              "regexGroup": 1,
+              "required": true
+            },
+            {
+              "fieldName": "detailUrl",
+              "selector": "a",
+              "extractionMethod": "attribute",
+              "attribute": "href",
+              "transform": {
+                "type": "url_resolve",
+                "params": {
+                  "base": "https://www.solanocounty.gov"
+                }
+              },
+              "required": true
+            },
+            {
+              "fieldName": "externalId",
+              "selector": "",
+              "extractionMethod": "composite",
+              "template": "california-solano-{electionDate:date}-measure-{measureLetter:lower}",
+              "required": true
+            },
+            {
+              "fieldName": "title",
+              "selector": "a",
+              "extractionMethod": "text",
+              "transform": {
+                "type": "regex_replace",
+                "params": {
+                  "pattern": "^\\s*(Measure\\s+[A-Z]{1,2}\\s*-\\s*.*?)\\s*-\\s*Impartial Analysis.*$",
+                  "replacement": "$1"
+                }
+              },
+              "required": true
+            },
+            {
+              "fieldName": "status",
+              "selector": "",
+              "extractionMethod": "constant",
+              "defaultValue": "pending",
+              "required": false
+            }
+          ]
+        },
         "hints": [
-          "Solano County Registrar of Voters publishes ballot measures at this URL",
-          "Extract current and past ballot measures — measure letter/number, title, election date, jurisdiction (county, city, district), measure type (bond, tax, initiative, etc.), short description, and outcome when available",
-          "Use these EXACT field names: externalId, title, electionDate, jurisdiction, measureType, description, outcome"
-        ]
-      },
-      {
-        "url": "https://campaign.solanocounty.com/CampaignDocsWebRetrieval/",
-        "dataType": "campaign_finance",
-        "category": "Campaign Disclosure",
-        "contentGoal": "Extract campaign finance disclosure filings for Solano County — committee name, filer type (candidate/measure committee), election, total contributions received, total expenditures made, and top contributors with amounts.",
-        "hints": [
-          "Solano County campaign finance disclosure portal",
-          "Extract campaign finance filings — committee name, candidate or measure supported/opposed, filing date, total contributions, total expenditures, top contributors (name, amount), and reporting period",
-          "Use these EXACT field names: committeeId, committeeName, candidateOrMeasure, filingDate, totalContributions, totalExpenditures, reportingPeriod"
+          "The measure item is its 'Impartial Analysis' link: every measure has exactly one (11 of 11 for November 2026), whereas 'Full Text' is sometimes merged into the resolution and arguments vary. The link text is 'Measure E - Solano County - Impartial Analysis'; the title keeps 'Measure E - Solano County' and one link has a stray '<' after 'Analysis', which the title pattern discards.",
+          "electionDate comes from the page's only h2, written with an ordinal ('November 3rd, 2026 Statewide General Election'); date_parse accepts ordinal suffixes once the pipeline fix for them is deployed; before that, the heading passes through unparsed and every item gets a malformed externalId.",
+          "Only the current election is published this way; past elections are on 'Historic Election Results and Files' as results, not measure documents. When the next election is posted, this page's measures change and the earlier rows stay in the database.",
+          "PDFs are hosted on content.solanocounty.gov as absolute URLs; url_resolve leaves them alone and covers any relative link.",
+          "status is 'pending': this page lists what is on the ballot; certified results are linked separately."
         ]
       }
-    ]
+    ],
+    "boundarySources": {
+      "ocdIdPrefix": "ocd-division/country:us/state:ca/county:solano",
+      "geoportalLayers": [
+        {
+          "url": "https://services2.arcgis.com/SCn6czzcqKAFwdGU/arcgis/rest/services/BOS_District_Boundaries_2021/FeatureServer/0",
+          "outFields": "district,name",
+          "jurisdictionType": "COUNTY_SUPERVISOR_DISTRICT",
+          "level": "COUNTY",
+          "nameField": "district",
+          "districtField": "district",
+          "fipsField": "district",
+          "fipsPrefix": "sup-06095-",
+          "ocdIdSegment": "/supervisorial_district:${district}",
+          "nameTemplate": "Solano County Supervisorial District ${district}"
+        }
+      ]
+    }
   }
 }

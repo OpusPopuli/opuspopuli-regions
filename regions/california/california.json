@@ -1885,7 +1885,9 @@
       "^ABOUT YOUR Senator\\s+",
       "^Representing California Senate District \\d+ State Senator\\s+",
       "^Senate President Pro Tempore Emeritus Senator\\s+",
-      "\\s*(?:Read Bio|Read More|Learn More(?:\\s+About\\s+[\\w\u2019'.-]+)?)\\s*$"
+      "\\s*(?:Read Bio|Read More|Learn More(?:\\s+About\\s+[\\w\u2019'.-]+)?)\\s*$",
+      "^Subscribe to Supervisor [^.]{1,60}? Newsletter\\s+",
+      "^Representing [A-Z][A-Za-z ]{1,30} County[\u2019']s \\d+(?:st|nd|rd|th) District\\s+"
     ]
   }
 }
