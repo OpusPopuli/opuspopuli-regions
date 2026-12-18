@@ -2,7 +2,7 @@
   "name": "california-marin",
   "displayName": "Marin County",
   "description": "Marin County civic data from official county government websites",
-  "version": "0.2.2",
+  "version": "0.3.0",
   "config": {
     "regionId": "california-marin",
     "regionName": "Marin County",
@@ -13,50 +13,140 @@
     "stateCode": "CA",
     "dataSources": [
       {
-        "url": "https://www.marincounty.gov/depts/bs/meeting-archive",
+        "url": "https://marin.granicus.com/ViewPublisher.php?view_id=33",
         "dataType": "meetings",
         "category": "Board of Supervisors",
-        "contentGoal": "Extract scheduled and past Marin County Board of Supervisors meetings — meeting date, time, location, agenda PDF link, and minutes link when available. Each item should yield one Meeting record with externalId (date + body slug), title, body ('Marin County Board of Supervisors'), scheduledAt (combined date + time), location, agendaUrl, minutesUrl.",
+        "sourceType": "html_scrape",
+        "contentGoal": "Marin County Board of Supervisors meetings, from the county's Granicus video archive (view 33): one row per recorded meeting since 2005, with its date, agenda and minutes. The county website (marincounty.gov) refuses automated requests, and Marin has no Legistar client. The archive lists meetings once they are recorded, so upcoming meetings are not included, and rows carry a date but no start time.",
         "hints": [
-          "Marin County Board of Supervisors publishes meeting agendas at this URL",
-          "Use these EXACT field names: externalId, title, body, scheduledAt, location, agendaUrl, minutesUrl",
-          "Past meetings and upcoming meetings may live on the same page or on tabbed/paginated sections — capture both when present"
-        ]
+          "Rows in the 'Spanish Audio Files' folder repeat meetings already listed and are skipped.",
+          "The Name cell is the archive folder ('Board of Supervisors 2026', 'Budget 2026'); the year is stripped for the title.",
+          "clip_id, read from the always-present 'Video Only' link, is unique per row and keys the externalId.",
+          "Minutes links are not mapped: the meeting record has no minutes-link field; linking minutes to meetings is opuspopuli#814."
+        ],
+        "staticManifest": {
+          "containerSelector": "body",
+          "itemSelector": "tr.listingRow:not(:contains(\"Spanish Audio\"))",
+          "fieldMappings": [
+            {
+              "fieldName": "clipId",
+              "selector": "a[href*=\"ASX.php\"]",
+              "extractionMethod": "attribute",
+              "attribute": "href",
+              "transform": {
+                "type": "regex_replace",
+                "params": {
+                  "pattern": "^.*clip_id=(\\d+).*$",
+                  "replacement": "$1"
+                }
+              },
+              "required": true
+            },
+            {
+              "fieldName": "meetingName",
+              "selector": "td[headers=\"Name\"]",
+              "extractionMethod": "text",
+              "transform": {
+                "type": "regex_replace",
+                "params": {
+                  "pattern": "^\\s*(.*?)\\s*\\d{4}\\s*$",
+                  "replacement": "$1"
+                }
+              },
+              "required": true
+            },
+            {
+              "fieldName": "scheduledAt",
+              "selector": "td[headers^=\"Date\"]",
+              "extractionMethod": "text",
+              "transform": {
+                "type": "regex_replace",
+                "params": {
+                  "pattern": "^.*?(\\d{2})/(\\d{2})/(\\d{2})\\s*$",
+                  "replacement": "20$3-$1-$2"
+                }
+              },
+              "required": true
+            },
+            {
+              "fieldName": "body",
+              "selector": "",
+              "extractionMethod": "constant",
+              "defaultValue": "Marin County Board of Supervisors",
+              "required": true
+            },
+            {
+              "fieldName": "externalId",
+              "selector": "",
+              "extractionMethod": "composite",
+              "template": "california-marin-granicus-{clipId}",
+              "required": true
+            },
+            {
+              "fieldName": "title",
+              "selector": "",
+              "extractionMethod": "composite",
+              "template": "{meetingName} — {scheduledAt}",
+              "required": true
+            },
+            {
+              "fieldName": "agendaUrl",
+              "selector": "a[href*=\"AgendaViewer\"]",
+              "extractionMethod": "attribute",
+              "attribute": "href",
+              "transform": {
+                "type": "url_resolve"
+              },
+              "required": false
+            },
+            {
+              "fieldName": "videoUrl",
+              "selector": "",
+              "extractionMethod": "composite",
+              "template": "https://marin.granicus.com/MediaPlayer.php?view_id=33&clip_id={clipId}",
+              "required": false
+            }
+          ]
+        }
       },
       {
-        "url": "https://www.marincounty.gov/departments/board",
+        "url": "https://services6.arcgis.com/T8eS7sop5hLmgRRH/arcgis/rest/services/SUPERVISOR_DIST/FeatureServer/0/query",
         "dataType": "representatives",
         "category": "Board of Supervisors",
-        "contentGoal": "Extract Marin County Board of Supervisors members — name, district number, party affiliation if listed, photo URL, contact info (phone, email, district office address), and profile page link. Construct externalId as 'california-marin-supervisor-{district}' using the district number.",
-        "hints": [
-          "Most California counties have 5 supervisors; do not hardcode the count — extract whatever the page lists.",
-          "Use these EXACT field names: externalId, name, district, party (optional), photoUrl, detailUrl",
-          "Districts are numeric (e.g., \"1\", \"2\") — strip any \"District\" prefix label from extracted values",
-          "externalId: construct externalId as 'california-marin-supervisor-{district}' using the district number"
-        ]
-      },
-      {
-        "url": "https://www.marincounty.gov/departments/elections/measure-information",
-        "dataType": "propositions",
-        "category": "Ballot Measures",
-        "contentGoal": "Extract current and past ballot measures for Marin County — measure identifier (letter/number), full title, election date, sponsoring jurisdiction, measure type (bond, tax, initiative, ordinance, charter amendment, etc.), summary description, and official outcome (passed/failed) where available.",
-        "hints": [
-          "Marin County Registrar of Voters publishes ballot measures at this URL",
-          "Extract current and past ballot measures — measure letter/number, title, election date, jurisdiction (county, city, district), measure type (bond, tax, initiative, etc.), short description, and outcome when available",
-          "Use these EXACT field names: externalId, title, electionDate, jurisdiction, measureType, description, outcome"
-        ]
-      },
-      {
-        "url": "https://netfile.com/connect2/api/public/?aid=cmar",
-        "dataType": "campaign_finance",
-        "category": "Campaign Disclosure",
-        "contentGoal": "Extract campaign finance disclosure filings for Marin County — committee name, filer type (candidate/measure committee), election, total contributions received, total expenditures made, and top contributors with amounts.",
-        "hints": [
-          "Marin County campaign finance disclosure portal",
-          "Extract campaign finance filings — committee name, candidate or measure supported/opposed, filing date, total contributions, total expenditures, top contributors (name, amount), and reporting period",
-          "Use these EXACT field names: committeeId, committeeName, candidateOrMeasure, filingDate, totalContributions, totalExpenditures, reportingPeriod"
-        ]
+        "sourceType": "api",
+        "contentGoal": "Marin County Board of Supervisors — one member per supervisorial district, from the county GIS layer SUPERVISOR_DIST (Marin County GIS, ArcGIS Online), which names the sitting supervisor of each district. The county website (marincounty.gov) refuses automated requests, so there is no profile page, photo or bio.",
+        "api": {
+          "resultsPath": "features",
+          "queryParams": {
+            "where": "1=1",
+            "outFields": "District,Supervisor",
+            "returnGeometry": "false",
+            "f": "json"
+          },
+          "compositeFields": {
+            "externalId": "california-marin-supervisor-{attributes.District}",
+            "name": "{attributes.Supervisor}",
+            "district": "{attributes.District}"
+          }
+        }
       }
-    ]
+    ],
+    "boundarySources": {
+      "ocdIdPrefix": "ocd-division/country:us/state:ca/county:marin",
+      "geoportalLayers": [
+        {
+          "url": "https://services6.arcgis.com/T8eS7sop5hLmgRRH/arcgis/rest/services/SUPERVISOR_DIST/FeatureServer/0",
+          "outFields": "District,Supervisor",
+          "jurisdictionType": "COUNTY_SUPERVISOR_DISTRICT",
+          "level": "COUNTY",
+          "nameField": "District",
+          "districtField": "District",
+          "fipsField": "District",
+          "fipsPrefix": "sup-06041-",
+          "ocdIdSegment": "/supervisorial_district:${district}",
+          "nameTemplate": "Marin County Supervisorial District ${district}"
+        }
+      ]
+    }
   }
 }
