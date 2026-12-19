@@ -80,7 +80,7 @@
             "externalId": "california-napa-supervisor-{attributes.sup_dist}",
             "name": "{attributes.supervisor}",
             "district": "{attributes.sup_dist}",
-            "website": "{attributes.district_info_url}"
+            "contactInfo.website": "{attributes.district_info_url}"
           }
         }
       },
