@@ -831,6 +831,11 @@
           "minimum": 1,
           "description": "Per-source override for the LLM maxTokens generation cap. Useful when a source needs a much longer or shorter output than its siblings (e.g., a 150-term glossary needs ~32000; a short bio prompt finishes well under 2000). Overrides the sync handler's hardcoded default."
         },
+        "fetchTimeoutMs": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Per-source timeout (milliseconds) for fetching the source page itself, superseding the extraction provider's default (30 s). Applies to an html_scrape source's page and to each link-discovery leaf page; detail pages keep the default. For a publisher that renders a large page slowly — Alameda County's Granicus archive takes ~72 s to its first byte (opuspopuli#1614)."
+        },
         "llmRequestTimeoutMs": {
           "type": "integer",
           "minimum": 1,

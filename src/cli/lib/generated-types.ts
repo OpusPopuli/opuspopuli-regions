@@ -635,6 +635,10 @@ export interface DataSourceConfig {
    */
   llmMaxTokens?: number;
   /**
+   * Per-source timeout (milliseconds) for fetching the source page itself, superseding the extraction provider's default (30 s). Applies to an html_scrape source's page and to each link-discovery leaf page; detail pages keep the default. For a publisher that renders a large page slowly — Alameda County's Granicus archive takes ~72 s to its first byte (opuspopuli#1614).
+   */
+  fetchTimeoutMs?: number;
+  /**
    * Per-source override for the LLM provider request timeout (milliseconds). Useful when a single source legitimately runs much longer than the platform-wide default — civics-glossary extraction on qwen3.5:9b can take 15-20 min, while bio gen finishes in 2 min on the same hardware. Overrides the provider's constructor-configured default.
    */
   llmRequestTimeoutMs?: number;
