@@ -2,61 +2,328 @@
   "name": "california-sacramento",
   "displayName": "Sacramento County",
   "description": "Sacramento County civic data from official county government websites",
-  "version": "0.2.2",
+  "version": "0.3.0",
   "config": {
     "regionId": "california-sacramento",
     "regionName": "Sacramento County",
     "parentRegionId": "california",
     "fipsCode": "06067",
-    "description": "Sacramento County civic data from official county government websites",
+    "description": "Sacramento County civic data from the Clerk of the Board, the Board of Supervisors site, the Registrar of Voters and county GIS",
     "timezone": "America/Los_Angeles",
     "stateCode": "CA",
     "dataSources": [
       {
-        "url": "https://www.saccounty.gov/Government/BoardOfSupervisors/Pages/Agendas-and-Minutes.aspx",
+        "url": "https://agendanet.saccounty.gov/BoardOfSupervisors",
         "dataType": "meetings",
         "category": "Board of Supervisors",
-        "contentGoal": "Extract scheduled and past Sacramento County Board of Supervisors meetings — meeting date, time, location, agenda PDF link, and minutes link when available. Each item should yield one Meeting record with externalId (date + body slug), title, body ('Sacramento County Board of Supervisors'), scheduledAt (combined date + time), location, agendaUrl, minutesUrl.",
+        "sourceType": "html_scrape",
+        "contentGoal": "Sacramento County Board of Supervisors meetings, from the Clerk of the Board's AgendaNet site (OnBase Agenda Online): one row per meeting with its name, date and start time, and agenda. The landing page lists roughly the last six months; older meetings sit behind a POST search form, so history accumulates from the daily sync rather than being backfilled.",
         "hints": [
-          "Sacramento County Board of Supervisors publishes meeting agendas at this URL",
-          "Use these EXACT field names: externalId, title, body, scheduledAt, location, agendaUrl, minutesUrl",
-          "Past meetings and upcoming meetings may live on the same page or on tabbed/paginated sections — capture both when present"
-        ]
+          "Cancelled meetings ('BOARD OF SUPERVISORS - CANCELLED') are skipped: they never took place.",
+          "Addendum rows ('BOARD OF SUPERVISORS - ADDENDUM') are skipped: each repeats a meeting already listed on the same date, under its own meeting id.",
+          "The meeting id keys the externalId; it is read from the agenda PDF link's meetingId parameter.",
+          "scheduledAt is composed as 'YYYY-MM-DD h:mm:ss AM' and read in the region's timezone. The date cell prints M/D/YYYY with no zero padding, so the date is taken through date_parse and cut back to the day with the :date formatter.",
+          "Meeting names are printed in capitals by the source and kept as printed, so special and joint meetings stay distinguishable.",
+          "'View Media' reopens the action summary page, not a video, so no videoUrl is mapped. Minutes links are not mapped: the meeting record has no minutes-link field (opuspopuli#814)."
+        ],
+        "staticManifest": {
+          "containerSelector": "body",
+          "itemSelector": "tr.meeting-row:not(:contains(\"CANCELLED\")):not(:contains(\"ADDENDUM\"))",
+          "fieldMappings": [
+            {
+              "fieldName": "meetingId",
+              "selector": "a[href*=\"meetingId=\"]",
+              "extractionMethod": "attribute",
+              "attribute": "href",
+              "transform": {
+                "type": "regex_replace",
+                "params": {
+                  "pattern": "^.*meetingId=(\\d+).*$",
+                  "replacement": "$1"
+                }
+              },
+              "required": true
+            },
+            {
+              "fieldName": "meetingName",
+              "selector": "td[data-sortable-type=\"mtgName\"]",
+              "extractionMethod": "text",
+              "required": true
+            },
+            {
+              "fieldName": "meetingDate",
+              "selector": "td[data-sortable-type=\"mtgTime\"]",
+              "extractionMethod": "attribute",
+              "attribute": "data-sortable-label",
+              "transform": {
+                "type": "date_parse"
+              },
+              "required": true
+            },
+            {
+              "fieldName": "meetingTime",
+              "selector": "td[data-sortable-type=\"mtgTime\"]",
+              "extractionMethod": "text",
+              "transform": {
+                "type": "regex_replace",
+                "params": {
+                  "pattern": "^\\s*\\S+\\s+(.*?)\\s*$",
+                  "replacement": "$1"
+                }
+              },
+              "required": true
+            },
+            {
+              "fieldName": "scheduledAt",
+              "selector": "",
+              "extractionMethod": "composite",
+              "template": "{meetingDate:date} {meetingTime}",
+              "required": true
+            },
+            {
+              "fieldName": "body",
+              "selector": "",
+              "extractionMethod": "constant",
+              "defaultValue": "Sacramento County Board of Supervisors",
+              "required": true
+            },
+            {
+              "fieldName": "externalId",
+              "selector": "",
+              "extractionMethod": "composite",
+              "template": "california-sacramento-agendanet-{meetingId}",
+              "required": true
+            },
+            {
+              "fieldName": "title",
+              "selector": "",
+              "extractionMethod": "composite",
+              "template": "{meetingName} — {meetingDate:date}",
+              "required": true
+            },
+            {
+              "fieldName": "agendaUrl",
+              "selector": "a[href*=\"documentType=1&\"]",
+              "extractionMethod": "attribute",
+              "attribute": "href",
+              "transform": {
+                "type": "url_resolve",
+                "params": {
+                  "base": "https://agendanet.saccounty.gov"
+                }
+              },
+              "required": false
+            }
+          ]
+        }
       },
       {
         "url": "https://www.bos.saccounty.gov/",
         "dataType": "representatives",
         "category": "Board of Supervisors",
-        "contentGoal": "Extract Sacramento County Board of Supervisors members — name, district number, party affiliation if listed, photo URL, contact info (phone, email, district office address), and profile page link. Construct externalId as 'california-sacramento-supervisor-{district}' using the district number.",
+        "sourceType": "html_scrape",
+        "contentGoal": "Sacramento County Board of Supervisors — one member per supervisorial district, from the Board of Supervisors home page, which carries a card per supervisor (district link, name, photo). Email comes from each district page's contact card; the biography from the district's biography page.",
         "hints": [
-          "Most California counties have 5 supervisors; do not hardcode the count — extract whatever the page lists.",
-          "Use these EXACT field names: externalId, name, district, party (optional), photoUrl, detailUrl",
-          "Districts are numeric (e.g., \"1\", \"2\") — strip any \"District\" prefix label from extracted values",
-          "externalId: construct externalId as 'california-sacramento-supervisor-{district}' using the district number"
-        ]
+          "The county GIS layer (SCGISAdmin 'Supervisor Districts') also names each district's supervisor, but carries no photo or profile link; it is used for boundaries only.",
+          "detailFields are declared so the district page is never read by an AI-derived plan: District 4's page is a news feed, and an undeclared plan stored its widgets as her biography.",
+          "Email is the text of the contact card's mailto link (the href carries a 'mailto:' prefix the email schema rejects). District 4's page has no contact card, so she has no email.",
+          "bioBase is the district page URL without '.html'; the biography lives at '<bioBase>/biography.html' for every district. The first 'main div.text' on that page is the biography.",
+          "No phone: it would need contactInfo.offices."
+        ],
+        "staticManifest": {
+          "containerSelector": "body",
+          "itemSelector": ".cmp-boardofsupervisor",
+          "fieldMappings": [
+            {
+              "fieldName": "name",
+              "selector": "p.sup-name",
+              "extractionMethod": "text",
+              "required": true
+            },
+            {
+              "fieldName": "chamber",
+              "selector": "",
+              "extractionMethod": "constant",
+              "defaultValue": "Board of Supervisors",
+              "required": true
+            },
+            {
+              "fieldName": "district",
+              "selector": "h3.district-num a",
+              "extractionMethod": "text",
+              "transform": {
+                "type": "regex_replace",
+                "params": {
+                  "pattern": "^\\D*(\\d+)\\D*$",
+                  "replacement": "$1"
+                }
+              },
+              "required": true
+            },
+            {
+              "fieldName": "externalId",
+              "selector": "",
+              "extractionMethod": "composite",
+              "template": "california-sacramento-supervisor-{district}",
+              "required": true
+            },
+            {
+              "fieldName": "photoUrl",
+              "selector": "img",
+              "extractionMethod": "attribute",
+              "attribute": "src",
+              "transform": {
+                "type": "url_resolve",
+                "params": {
+                  "base": "https://www.bos.saccounty.gov"
+                }
+              },
+              "required": false
+            },
+            {
+              "fieldName": "contactInfo.website",
+              "selector": "h3.district-num a",
+              "extractionMethod": "attribute",
+              "attribute": "href",
+              "transform": {
+                "type": "url_resolve",
+                "params": {
+                  "base": "https://www.bos.saccounty.gov"
+                }
+              },
+              "required": false
+            },
+            {
+              "fieldName": "bioBase",
+              "selector": "h3.district-num a",
+              "extractionMethod": "attribute",
+              "attribute": "href",
+              "transform": {
+                "type": "regex_replace",
+                "params": {
+                  "pattern": "^(?:https://www\\.bos\\.saccounty\\.gov)?(/.*)\\.html$",
+                  "replacement": "https://www.bos.saccounty.gov$1"
+                }
+              },
+              "required": false
+            }
+          ]
+        },
+        "detailFields": {
+          "contactInfo.email": ".cmp-calltoactionwithimage a[href^=\"mailto:\"]"
+        },
+        "secondaryDetail": {
+          "urlFrom": "bioBase",
+          "urlSuffix": "biography.html",
+          "fields": {
+            "bio": "main div.text"
+          }
+        }
       },
       {
-        "url": "https://elections.saccounty.net/ElectionInformation/Pages/Current-Measure-Information.aspx",
+        "url": "https://elections.saccounty.gov/content/vre/us/en/election-information/current-measure-information.html",
         "dataType": "propositions",
         "category": "Ballot Measures",
-        "contentGoal": "Extract current and past ballot measures for Sacramento County — measure identifier (letter/number), full title, election date, sponsoring jurisdiction, measure type (bond, tax, initiative, ordinance, charter amendment, etc.), summary description, and official outcome (passed/failed) where available.",
+        "sourceType": "html_scrape",
+        "contentGoal": "Local ballot measures for the current Sacramento County election, from the Registrar of Voters' Current Measure Information page: one accordion entry per measure, with its letter, jurisdiction, ballot question and the full impartial analysis and measure text. The election is named once, in the page heading.",
         "hints": [
-          "Sacramento County Registrar of Voters publishes ballot measures at this URL",
-          "Extract current and past ballot measures — measure letter/number, title, election date, jurisdiction (county, city, district), measure type (bond, tax, initiative, etc.), short description, and outcome when available",
-          "Use these EXACT field names: externalId, title, electionDate, jurisdiction, measureType, description, outcome"
-        ]
-      },
-      {
-        "url": "https://netfile.com/connect2/api/public/?aid=SCO",
-        "dataType": "campaign_finance",
-        "category": "Campaign Disclosure",
-        "contentGoal": "Extract campaign finance disclosure filings for Sacramento County — committee name, filer type (candidate/measure committee), election, total contributions received, total expenditures made, and top contributors with amounts.",
-        "hints": [
-          "Sacramento County campaign finance disclosure portal",
-          "Extract campaign finance filings — committee name, candidate or measure supported/opposed, filing date, total contributions, total expenditures, top contributors (name, amount), and reporting period",
-          "Use these EXACT field names: committeeId, committeeName, candidateOrMeasure, filingDate, totalContributions, totalExpenditures, reportingPeriod"
-        ]
+          "The election date is read from the page's first h2 ('November 3, 2026, General Election') via scope: container, so the measures stay dated correctly when the page moves to the next election.",
+          "Measure letters can be two letters ('Measure AB'); match [A-Z]+.",
+          "A withdrawn measure is prefixed 'WITHDRAWN --' in its heading and gets status withdrawn; every other measure is pending.",
+          "The summary is the ballot question: the first sentence ending in '?', after an optional 'N% Vote Required' line. Entries do not share a paragraph layout, so it is not taken by position."
+        ],
+        "staticManifest": {
+          "containerSelector": "main.container-xxl-parent",
+          "itemSelector": ".accordion-item",
+          "fieldMappings": [
+            {
+              "fieldName": "electionDate",
+              "selector": "h2",
+              "extractionMethod": "text",
+              "scope": "container",
+              "transform": {
+                "type": "date_parse"
+              },
+              "required": true
+            },
+            {
+              "fieldName": "measureLetter",
+              "selector": "button.accordion-button",
+              "extractionMethod": "regex",
+              "regexPattern": "Measure\\s+([A-Z]+)\\s*:",
+              "regexGroup": 1,
+              "required": true
+            },
+            {
+              "fieldName": "jurisdiction",
+              "selector": "button.accordion-button",
+              "extractionMethod": "regex",
+              "regexPattern": "Measure\\s+[A-Z]+\\s*:\\s*([^\\n]+?)\\s*$",
+              "regexGroup": 1,
+              "required": true
+            },
+            {
+              "fieldName": "externalId",
+              "selector": "",
+              "extractionMethod": "composite",
+              "template": "california-sacramento-{electionDate:date}-measure-{measureLetter:lower}",
+              "required": true
+            },
+            {
+              "fieldName": "title",
+              "selector": "",
+              "extractionMethod": "composite",
+              "template": "Measure {measureLetter}: {jurisdiction}",
+              "required": true
+            },
+            {
+              "fieldName": "summary",
+              "selector": ".accordion-body",
+              "extractionMethod": "regex",
+              "regexPattern": "^\\s*(?:\\S+\\s+Vote Required\\s*)?([^?]+\\?)",
+              "regexGroup": 1,
+              "required": false
+            },
+            {
+              "fieldName": "fullText",
+              "selector": ".accordion-body",
+              "extractionMethod": "text",
+              "required": false
+            },
+            {
+              "fieldName": "status",
+              "selector": "button.accordion-button",
+              "extractionMethod": "text",
+              "transform": {
+                "type": "regex_replace",
+                "params": {
+                  "pattern": "^(?:\\s*(WITHDRAWN))?[\\s\\S]*$",
+                  "replacement": "$1"
+                }
+              },
+              "defaultValue": "pending",
+              "required": false
+            }
+          ]
+        }
       }
-    ]
+    ],
+    "boundarySources": {
+      "ocdIdPrefix": "ocd-division/country:us/state:ca/county:sacramento",
+      "geoportalLayers": [
+        {
+          "url": "https://services1.arcgis.com/5NARefyPVtAeuJPU/arcgis/rest/services/SupervisorDistricts/FeatureServer/0",
+          "outFields": "DIST,SUPERVISOR",
+          "jurisdictionType": "COUNTY_SUPERVISOR_DISTRICT",
+          "level": "COUNTY",
+          "nameField": "DIST",
+          "districtField": "DIST",
+          "fipsField": "DIST",
+          "fipsPrefix": "sup-06067-",
+          "ocdIdSegment": "/supervisorial_district:${district}",
+          "nameTemplate": "Sacramento County Supervisorial District ${district}"
+        }
+      ]
+    }
   }
 }
