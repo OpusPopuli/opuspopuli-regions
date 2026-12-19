@@ -2,7 +2,7 @@
   "name": "california-mendocino",
   "displayName": "Mendocino County",
   "description": "Mendocino County civic data from official county government websites",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "config": {
     "regionId": "california-mendocino",
     "regionName": "Mendocino County",
@@ -13,52 +13,78 @@
     "stateCode": "CA",
     "dataSources": [
       {
-        "url": "https://www.mendocinocounty.gov/government/board-of-supervisors/meetings-agendas-and-minutes",
+        "url": "https://webapi.legistar.com/v1/mendocino/events",
         "dataType": "meetings",
         "category": "Board of Supervisors",
-        "contentGoal": "Extract scheduled and past Mendocino County Board of Supervisors meetings — meeting date, time, location, agenda PDF link, and minutes link when available. Each item should yield one Meeting record with externalId (date + body slug), title, body ('Mendocino County Board of Supervisors'), scheduledAt (combined date + time), location, agendaUrl, minutesUrl.",
-        "hints": [
-          "Mendocino County Board of Supervisors publishes meeting agendas at this URL",
-          "Use these EXACT field names: externalId, title, body, scheduledAt, location, agendaUrl, minutesUrl",
-          "Past meetings and upcoming meetings may live on the same page or on tabbed/paginated sections — capture both when present"
-        ]
+        "sourceType": "api",
+        "contentGoal": "Mendocino County Board of Supervisors meetings and those of its standing committees and other county bodies, from the county's Legistar Web API (client 'mendocino'): date, time, location and agenda PDF.",
+        "api": {
+          "resultsPath": "$",
+          "queryParams": {
+            "$orderby": "EventDate desc"
+          },
+          "pagination": {
+            "type": "offset",
+            "pageParam": "$skip",
+            "limitParam": "$top",
+            "limit": 100,
+            "maxPages": 20
+          },
+          "fieldMappings": {
+            "EventBodyName": "body",
+            "EventLocation": "location",
+            "EventAgendaFile": "agendaUrl"
+          },
+          "compositeFields": {
+            "externalId": "california-mendocino-legistar-{EventId}",
+            "title": "{body} — {EventDate:date}",
+            "scheduledAt": {
+              "template": "{EventDate:date} {EventTime}",
+              "timezone": "America/Los_Angeles"
+            }
+          }
+        }
       },
       {
-        "url": "https://www.mendocinocounty.gov/government/board-of-supervisors",
+        "url": "https://services5.arcgis.com/8y4r60VTvWj2wnDH/arcgis/rest/services/Supervisorial_Districts/FeatureServer/0/query",
         "dataType": "representatives",
         "category": "Board of Supervisors",
-        "contentGoal": "Extract Mendocino County Board of Supervisors members — name, district number, party affiliation if listed, photo URL, contact info (phone, email, district office address), and profile page link. Construct externalId as 'california-mendocino-supervisor-{district}' using the district number.",
-        "hints": [
-          "externalId: construct as 'california-mendocino-supervisor-{district}' using the district number",
-          "The page contains a navigation menu under 'Government' -> 'Board of Supervisors' which likely links to the main listing page.",
-          "Representative data is likely contained within a dynamic container or a table structure not fully rendered in the provided snippet (indicated by <!--stopindex--> and <!--startindex--> comments).",
-          "The HTML snippet provided is truncated and does not contain the actual list of representatives, only the site header and navigation.",
-          "Image URLs are likely relative paths (e.g., '/DefaultContent/...') requiring absolutization to the base URL."
-        ]
-      },
-      {
-        "url": "https://www.mendocinocounty.gov/government/assessor-county-clerk-recorder-elections/vitals-fees/measures-on-the-ballot",
-        "dataType": "propositions",
-        "category": "Ballot Measures",
-        "contentGoal": "Extract current and past ballot measures for Mendocino County — measure identifier (letter/number), full title, election date, sponsoring jurisdiction, measure type (bond, tax, initiative, ordinance, charter amendment, etc.), summary description, and official outcome (passed/failed) where available.",
-        "hints": [
-          "Mendocino County Registrar of Voters publishes ballot measures at this URL",
-          "Extract current and past ballot measures — measure letter/number, title, election date, jurisdiction (county, city, district), measure type (bond, tax, initiative, etc.), short description, and outcome when available",
-          "Use these EXACT field names: externalId, title, electionDate, jurisdiction, measureType, description, outcome"
-        ]
-      },
-      {
-        "url": "https://www.mendocinocounty.gov/government/assessor-county-clerk-recorder-elections/elections",
-        "dataType": "campaign_finance",
-        "category": "Campaign Disclosure",
-        "contentGoal": "Extract campaign finance disclosure filings for Mendocino County — committee name, filer type (candidate/measure committee), election, total contributions received, total expenditures made, and top contributors with amounts.",
-        "hints": [
-          "Mendocino County campaign finance disclosure portal",
-          "Extract campaign finance filings — committee name, candidate or measure supported/opposed, filing date, total contributions, total expenditures, top contributors (name, amount), and reporting period",
-          "Use these EXACT field names: committeeId, committeeName, candidateOrMeasure, filingDate, totalContributions, totalExpenditures, reportingPeriod",
-          "NOTE: UNCERTAIN — CA SOS lists Mendocino using their own elections site; no NetFile AID confirmed."
-        ]
+        "sourceType": "api",
+        "contentGoal": "Mendocino County Board of Supervisors — one member per supervisorial district, from the county GIS layer Supervisorial_Districts (published by gis@mendocinocounty.gov), which carries each district's sitting supervisor with email and photo. Its bos_website field points at a page that no longer exists, so it is not mapped; its bos_phone is not mapped because a representative's phone belongs to an office (contactInfo.offices), which a template cannot build.",
+        "api": {
+          "resultsPath": "features",
+          "queryParams": {
+            "where": "1=1",
+            "outFields": "DIST_ID,supervisor_name,bos_email,bos_photo",
+            "returnGeometry": "false",
+            "f": "json"
+          },
+          "compositeFields": {
+            "externalId": "california-mendocino-supervisor-{attributes.DIST_ID}",
+            "name": "{attributes.supervisor_name}",
+            "district": "{attributes.DIST_ID}",
+            "photoUrl": "{attributes.bos_photo}",
+            "contactInfo.email": "{attributes.bos_email}"
+          }
+        }
       }
-    ]
+    ],
+    "boundarySources": {
+      "ocdIdPrefix": "ocd-division/country:us/state:ca/county:mendocino",
+      "geoportalLayers": [
+        {
+          "url": "https://services5.arcgis.com/8y4r60VTvWj2wnDH/arcgis/rest/services/Supervisorial_Districts/FeatureServer/0",
+          "outFields": "DIST_ID,supervisor_name",
+          "jurisdictionType": "COUNTY_SUPERVISOR_DISTRICT",
+          "level": "COUNTY",
+          "nameField": "DIST_ID",
+          "districtField": "DIST_ID",
+          "fipsField": "DIST_ID",
+          "fipsPrefix": "sup-06045-",
+          "ocdIdSegment": "/supervisorial_district:${district}",
+          "nameTemplate": "Mendocino County Supervisorial District ${district}"
+        }
+      ]
+    }
   }
 }
