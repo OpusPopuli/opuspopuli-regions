@@ -120,7 +120,7 @@ describe('Source availability (opuspopuli#1600)', () => {
     it('rejects a page that is not https', () => {
       const result = validateRegionFile(
         withSource({
-          publisher: { name: 'County', url: 'http://example.gov/' },
+          publisher: { name: 'County', url: 'http://example.com/' },
         }),
         schemaPath,
       );
