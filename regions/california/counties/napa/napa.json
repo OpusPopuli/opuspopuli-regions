@@ -2,7 +2,7 @@
   "name": "california-napa",
   "displayName": "Napa County",
   "description": "Napa County civic data from official county government websites",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "config": {
     "regionId": "california-napa",
     "regionName": "Napa County",
@@ -93,7 +93,11 @@
           "Napa County Registrar of Voters publishes ballot measures at this URL",
           "Extract current and past ballot measures — measure letter/number, title, election date, jurisdiction (county, city, district), measure type (bond, tax, initiative, etc.), short description, and outcome when available",
           "Use these EXACT field names: externalId, title, electionDate, jurisdiction, measureType, description, outcome"
-        ]
+        ],
+        "unavailable": {
+          "reason": "browser-check",
+          "checkedOn": "2026-12-16"
+        }
       },
       {
         "url": "https://www.napacounty.gov/405/Campaign-Statements",
@@ -105,7 +109,11 @@
           "Extract campaign finance filings — committee name, candidate or measure supported/opposed, filing date, total contributions, total expenditures, top contributors (name, amount), and reporting period",
           "Use these EXACT field names: committeeId, committeeName, candidateOrMeasure, filingDate, totalContributions, totalExpenditures, reportingPeriod",
           "NOTE: UNCERTAIN — Napa recently moved toward e-filing; no NetFile AID confirmed. Uses county hosted site."
-        ]
+        ],
+        "unavailable": {
+          "reason": "browser-check",
+          "checkedOn": "2026-12-16"
+        }
       }
     ]
   }

@@ -2,7 +2,7 @@
   "name": "california-sacramento",
   "displayName": "Sacramento County",
   "description": "Sacramento County civic data from official county government websites",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "config": {
     "regionId": "california-sacramento",
     "regionName": "Sacramento County",
@@ -305,6 +305,19 @@
               "required": false
             }
           ]
+        }
+      },
+      {
+        "url": "https://netfile.com/connect2/api/public/?aid=SCO",
+        "dataType": "campaign_finance",
+        "category": "Campaign Disclosure",
+        "contentGoal": "Sacramento County campaign finance disclosure filings — committees, contributions and expenditures.",
+        "hints": [
+          "Sacramento files campaign statements on NetFile (agency SCO), per the Registrar's E-File Campaign Disclosure page."
+        ],
+        "unavailable": {
+          "reason": "browser-check",
+          "checkedOn": "2026-12-18"
         }
       }
     ],

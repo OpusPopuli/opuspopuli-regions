@@ -831,6 +831,41 @@
           "minimum": 1,
           "description": "Per-source override for the LLM maxTokens generation cap. Useful when a source needs a much longer or shorter output than its siblings (e.g., a 150-term glossary needs ~32000; a short bio prompt finishes well under 2000). Overrides the sync handler's hardcoded default."
         },
+        "unavailable": {
+          "type": "object",
+          "required": ["reason", "checkedOn"],
+          "additionalProperties": false,
+          "properties": {
+            "reason": { "$ref": "#/definitions/SourceUnavailableReason" },
+            "checkedOn": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+              "description": "The day this was last confirmed, YYYY-MM-DD."
+            }
+          },
+          "description": "This source can't be read (opuspopuli#1600). Declared rather than deleted, so the page can say what is missing, where we tried and what is in the way. Syncs skip it: no fetch, no LLM cost. `url` is the publisher page a reader can open."
+        },
+        "gaps": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["field", "reason", "checkedOn"],
+            "additionalProperties": false,
+            "properties": {
+              "field": {
+                "type": "string",
+                "minLength": 1,
+                "description": "What is missing, as a reader-facing key (e.g. \"upcomingMeetings\", \"photos\")."
+              },
+              "reason": { "$ref": "#/definitions/SourceUnavailableReason" },
+              "checkedOn": {
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+              }
+            }
+          },
+          "description": "What this readable source lacks that a reader would otherwise see, and why (opuspopuli#1600). Not used by syncs."
+        },
         "fetchTimeoutMs": {
           "type": "integer",
           "minimum": 1,
@@ -842,6 +877,17 @@
           "description": "Per-source override for the LLM provider request timeout (milliseconds). Useful when a single source legitimately runs much longer than the platform-wide default — civics-glossary extraction on qwen3.5:9b can take 15-20 min, while bio gen finishes in 2 min on the same hardware. Overrides the provider's constructor-configured default."
         }
       }
+    },
+    "SourceUnavailableReason": {
+      "type": "string",
+      "enum": [
+        "browser-check",
+        "scanned-behind-form",
+        "no-dates",
+        "login-required",
+        "not-found"
+      ],
+      "description": "Why a source, or a field of it, can't be read (opuspopuli#1600), as a fact about the source, never a judgement of its publisher. browser-check: the site uses a browser check automated tools can't pass. scanned-behind-form: published as scanned documents behind a search form. no-dates: published without the dates needed to place it. login-required: the source requires an account. not-found: no public source found yet."
     },
     "StatisticMetricConfig": {
       "type": "object",

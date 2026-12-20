@@ -2,7 +2,7 @@
   "name": "california-mendocino",
   "displayName": "Mendocino County",
   "description": "Mendocino County civic data from official county government websites",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "config": {
     "regionId": "california-mendocino",
     "regionName": "Mendocino County",
@@ -66,6 +66,32 @@
             "photoUrl": "{attributes.bos_photo}",
             "contactInfo.email": "{attributes.bos_email}"
           }
+        }
+      },
+      {
+        "url": "https://www.mendocinocounty.gov/government/assessor-county-clerk-recorder-elections/vitals-fees/measures-on-the-ballot",
+        "dataType": "propositions",
+        "category": "Ballot Measures",
+        "contentGoal": "Mendocino County ballot measures from the Elections office's measures page.",
+        "hints": [
+          "The page lists measure PDFs without reliable election dates (some carry the next cycle's date), so no measure can be placed on a ballot."
+        ],
+        "unavailable": {
+          "reason": "no-dates",
+          "checkedOn": "2026-12-18"
+        }
+      },
+      {
+        "url": "https://www.co.mendocino.ca.us/acr/cgi-bin/statementsFR.pl",
+        "dataType": "campaign_finance",
+        "category": "Campaign Disclosure",
+        "contentGoal": "Mendocino County campaign finance disclosure filings — committees, contributions and expenditures.",
+        "hints": [
+          "The county's own campaign statement search (linked from Elections > Campaign Statements), not NetFile: a GET form by election date whose results are scanned, redacted Form 460 PDFs."
+        ],
+        "unavailable": {
+          "reason": "scanned-behind-form",
+          "checkedOn": "2026-12-20"
         }
       }
     ],

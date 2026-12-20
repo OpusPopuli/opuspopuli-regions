@@ -2,7 +2,7 @@
   "name": "california-lake",
   "displayName": "Lake County",
   "description": "Lake County civic data from official county government websites",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "config": {
     "regionId": "california-lake",
     "regionName": "Lake County",
@@ -155,7 +155,14 @@
               }
             }
           ]
-        }
+        },
+        "gaps": [
+          {
+            "field": "districtBoundaries",
+            "reason": "not-found",
+            "checkedOn": "2026-12-17"
+          }
+        ]
       },
       {
         "url": "https://www.lakecountyca.gov/818/Registrar-of-Voters",
@@ -245,6 +252,19 @@
           "status is 'pending' because this page lists what was on the ballot; results are published separately.",
           "Verified with the real extractor on 2026-12-17: Nov 2026 C, D; Jun 2026 A, B; Nov 2025 none; Nov 2024 R, S, T, U; Mar 2024 Q — no stray items."
         ]
+      },
+      {
+        "url": "https://www.southtechhosting.com/LakeCounty/CampaignDocsWebRetrieval/",
+        "dataType": "campaign_finance",
+        "category": "Campaign Disclosure",
+        "contentGoal": "Lake County campaign finance disclosure filings — committees, contributions and expenditures.",
+        "hints": [
+          "Lake takes paper filings; the county's Campaign Finance page links this SouthTech portal, which serves scanned PDFs behind a search form."
+        ],
+        "unavailable": {
+          "reason": "scanned-behind-form",
+          "checkedOn": "2026-12-17"
+        }
       }
     ]
   }

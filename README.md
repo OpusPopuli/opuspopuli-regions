@@ -192,7 +192,7 @@ For `dataType: bills`, use `billDiscovery` to handle legislature sites that list
 
 ### Crawl and LLM Options
 
-Per-source fields that control crawl depth and LLM behavior:
+Per-source fields that control crawl depth, fetching, LLM behavior and declared availability:
 
 | Field                 | Default          | Description                                                               |
 | --------------------- | ---------------- | ------------------------------------------------------------------------- |
@@ -201,6 +201,8 @@ Per-source fields that control crawl depth and LLM behavior:
 | `llmMaxTokens`        | handler default  | Override max generation tokens (e.g. `32000` for a 150-term glossary)     |
 | `llmRequestTimeoutMs` | provider default | Override LLM request timeout in ms (civics extraction can take 15–20 min) |
 | `fetchTimeoutMs`      | `30000`          | Override the source page's fetch timeout in ms (a slow Granicus archive)  |
+| `unavailable`         | —                | Can't be read: `{ reason, checkedOn }`. Kept, not deleted; syncs skip it  |
+| `gaps`                | —                | What a readable source lacks: `[{ field, reason, checkedOn }]`            |
 
 ## Development
 
