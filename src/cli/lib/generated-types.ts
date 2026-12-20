@@ -213,6 +213,15 @@ export type BulkDownloadConfig = {
   };
 };
 /**
+ * Why a source, or a field of it, can't be read (opuspopuli#1600), as a fact about the source, never a judgement of its publisher. browser-check: the site uses a browser check automated tools can't pass. scanned-behind-form: published as scanned documents behind a search form. no-dates: published without the dates needed to place it. login-required: the source requires an account. not-found: no public source found yet.
+ */
+export type SourceUnavailableReason =
+  | 'browser-check'
+  | 'scanned-behind-form'
+  | 'no-dates'
+  | 'login-required'
+  | 'not-found';
+/**
  * Maps each feature to a JurisdictionType row in the consumer's `jurisdictions` table. Single source of truth — TigerLayerConfig and GeoportalLayerConfig both reference this so a new jurisdiction type can't be added to one without the other.
  */
 export type JurisdictionTypeEnum =
@@ -634,6 +643,27 @@ export interface DataSourceConfig {
    * Per-source override for the LLM maxTokens generation cap. Useful when a source needs a much longer or shorter output than its siblings (e.g., a 150-term glossary needs ~32000; a short bio prompt finishes well under 2000). Overrides the sync handler's hardcoded default.
    */
   llmMaxTokens?: number;
+  /**
+   * This source can't be read (opuspopuli#1600). Declared rather than deleted, so the page can say what is missing, where we tried and what is in the way. Syncs skip it: no fetch, no LLM cost. `url` is the publisher page a reader can open.
+   */
+  unavailable?: {
+    reason: SourceUnavailableReason;
+    /**
+     * The day this was last confirmed, YYYY-MM-DD.
+     */
+    checkedOn: string;
+  };
+  /**
+   * What this readable source lacks that a reader would otherwise see, and why (opuspopuli#1600). Not used by syncs.
+   */
+  gaps?: {
+    /**
+     * What is missing, as a reader-facing key (e.g. "upcomingMeetings", "photos").
+     */
+    field: string;
+    reason: SourceUnavailableReason;
+    checkedOn: string;
+  }[];
   /**
    * Per-source timeout (milliseconds) for fetching the source page itself, superseding the extraction provider's default (30 s). Applies to an html_scrape source's page and to each link-discovery leaf page; detail pages keep the default. For a publisher that renders a large page slowly — Alameda County's Granicus archive takes ~72 s to its first byte (opuspopuli#1614).
    */
