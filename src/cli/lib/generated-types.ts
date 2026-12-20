@@ -644,7 +644,20 @@ export interface DataSourceConfig {
    */
   llmMaxTokens?: number;
   /**
-   * This source can't be read (opuspopuli#1600). Declared rather than deleted, so the page can say what is missing, where we tried and what is in the way. Syncs skip it: no fetch, no LLM cost. `url` is the publisher page a reader can open.
+   * Who publishes this source and where a reader can see it (opuspopuli#1600). Without it, pages name the source URL's host and link its origin and path.
+   */
+  publisher?: {
+    /**
+     * Who publishes this, as a reader would name them (e.g. "Napa County Board of Supervisors (Legistar)").
+     */
+    name: string;
+    /**
+     * The publisher's page for this data that a reader can open: the Legistar calendar for its Web API, the layer's page for an ArcGIS query. Never an API endpoint or a URL carrying credentials.
+     */
+    url: string;
+  };
+  /**
+   * This source can't be read (opuspopuli#1600). Declared rather than deleted, so the page can say what is missing, where we tried and what is in the way. Syncs skip it: no fetch, no LLM cost. `publisher` names the page a reader can open.
    */
   unavailable?: {
     reason: SourceUnavailableReason;
