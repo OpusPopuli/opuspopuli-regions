@@ -2,7 +2,7 @@
   "name": "california-solano",
   "displayName": "Solano County",
   "description": "Solano County civic data from official county government websites",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "config": {
     "regionId": "california-solano",
     "regionName": "Solano County",
@@ -206,6 +206,19 @@
           "PDFs are hosted on content.solanocounty.gov as absolute URLs; url_resolve leaves them alone and covers any relative link.",
           "status is 'pending': this page lists what is on the ballot; certified results are linked separately."
         ]
+      },
+      {
+        "url": "https://campaign.solanocounty.com/CampaignDocsWebRetrieval/",
+        "dataType": "campaign_finance",
+        "category": "Campaign Disclosure",
+        "contentGoal": "Solano County campaign finance disclosure filings — committees, contributions and expenditures.",
+        "hints": [
+          "SouthTech eRetrieval portal: scanned PDFs behind a search form."
+        ],
+        "unavailable": {
+          "reason": "scanned-behind-form",
+          "checkedOn": "2026-12-17"
+        }
       }
     ],
     "boundarySources": {

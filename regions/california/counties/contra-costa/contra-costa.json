@@ -2,7 +2,7 @@
   "name": "california-contra-costa",
   "displayName": "Contra Costa County",
   "description": "Contra Costa County civic data from official county government websites",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "config": {
     "regionId": "california-contra-costa",
     "regionName": "Contra Costa County",
@@ -80,6 +80,49 @@
             "district": "{OfficeRecordTitle:number}",
             "externalId": "california-contra-costa-supervisor-{OfficeRecordTitle:number}"
           }
+        },
+        "gaps": [
+          {
+            "field": "photos",
+            "reason": "browser-check",
+            "checkedOn": "2026-12-19"
+          },
+          {
+            "field": "phone",
+            "reason": "browser-check",
+            "checkedOn": "2026-12-19"
+          },
+          {
+            "field": "website",
+            "reason": "browser-check",
+            "checkedOn": "2026-12-19"
+          }
+        ]
+      },
+      {
+        "url": "https://www.contracostavote.gov/elections/",
+        "dataType": "propositions",
+        "category": "Ballot Measures",
+        "contentGoal": "Contra Costa County ballot measures — measure letter, title, election date, jurisdiction, measure type, description and outcome.",
+        "hints": [
+          "The Registrar of Voters lists each election's measures on its elections pages."
+        ],
+        "unavailable": {
+          "reason": "browser-check",
+          "checkedOn": "2026-12-19"
+        }
+      },
+      {
+        "url": "https://netfile.com/connect2/api/public/?aid=CCC",
+        "dataType": "campaign_finance",
+        "category": "Campaign Disclosure",
+        "contentGoal": "Contra Costa County campaign finance disclosure filings — committees, contributions and expenditures.",
+        "hints": [
+          "Contra Costa files campaign statements on NetFile (agency CCC)."
+        ],
+        "unavailable": {
+          "reason": "browser-check",
+          "checkedOn": "2026-12-19"
         }
       }
     ],

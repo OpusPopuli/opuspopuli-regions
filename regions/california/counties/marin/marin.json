@@ -2,7 +2,7 @@
   "name": "california-marin",
   "displayName": "Marin County",
   "description": "Marin County civic data from official county government websites",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "config": {
     "regionId": "california-marin",
     "regionName": "Marin County",
@@ -128,6 +128,27 @@
             "name": "{attributes.Supervisor}",
             "district": "{attributes.District}"
           }
+        }
+      },
+      {
+        "url": "https://www.marincounty.gov/departments/elections/measure-information",
+        "dataType": "propositions",
+        "category": "Ballot Measures",
+        "contentGoal": "Marin County ballot measures from the Elections Department's measure information page.",
+        "unavailable": {
+          "reason": "browser-check",
+          "checkedOn": "2026-12-18"
+        }
+      },
+      {
+        "url": "https://netfile.com/connect2/api/public/?aid=cmar",
+        "dataType": "campaign_finance",
+        "category": "Campaign Disclosure",
+        "contentGoal": "Marin County campaign finance disclosure filings — committees, contributions and expenditures.",
+        "hints": ["Marin files campaign statements on NetFile (agency cmar)."],
+        "unavailable": {
+          "reason": "browser-check",
+          "checkedOn": "2026-12-18"
         }
       }
     ],

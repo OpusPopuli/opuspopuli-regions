@@ -2,7 +2,7 @@
   "name": "california-sonoma",
   "displayName": "Sonoma County",
   "description": "Sonoma County civic data from official county government websites",
-  "version": "0.10.0",
+  "version": "0.11.0",
   "config": {
     "regionId": "california-sonoma",
     "regionName": "Sonoma County",
@@ -168,7 +168,9 @@
               "selector": "h1",
               "extractionMethod": "text",
               "scope": "container",
-              "transform": { "type": "date_parse" },
+              "transform": {
+                "type": "date_parse"
+              },
               "required": true
             },
             {
@@ -281,7 +283,11 @@
           "Sonoma County campaign finance disclosure portal",
           "Extract campaign finance filings — committee name, candidate or measure supported/opposed, filing date, total contributions, total expenditures, top contributors (name, amount), and reporting period",
           "Use these EXACT field names: committeeId, committeeName, candidateOrMeasure, filingDate, totalContributions, totalExpenditures, reportingPeriod"
-        ]
+        ],
+        "unavailable": {
+          "reason": "browser-check",
+          "checkedOn": "2026-12-17"
+        }
       }
     ]
   }

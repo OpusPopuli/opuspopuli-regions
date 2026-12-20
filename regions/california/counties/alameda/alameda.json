@@ -2,7 +2,7 @@
   "name": "california-alameda",
   "displayName": "Alameda County",
   "description": "Alameda County civic data from official county government websites",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "config": {
     "regionId": "california-alameda",
     "regionName": "Alameda County",
@@ -115,7 +115,14 @@
               "required": false
             }
           ]
-        }
+        },
+        "gaps": [
+          {
+            "field": "upcomingMeetings",
+            "reason": "login-required",
+            "checkedOn": "2026-12-19"
+          }
+        ]
       },
       {
         "url": "https://bos.alamedacountyca.gov/",
@@ -362,6 +369,19 @@
               "required": false
             }
           ]
+        }
+      },
+      {
+        "url": "https://netfile.com/connect2/api/public/?aid=COA",
+        "dataType": "campaign_finance",
+        "category": "Campaign Disclosure",
+        "contentGoal": "Alameda County campaign finance disclosure filings — committees, contributions and expenditures.",
+        "hints": [
+          "Alameda files campaign statements on NetFile (agency COA); the Registrar's eData page links it."
+        ],
+        "unavailable": {
+          "reason": "browser-check",
+          "checkedOn": "2026-12-19"
         }
       }
     ],
