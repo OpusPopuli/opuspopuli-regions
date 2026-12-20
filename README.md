@@ -200,6 +200,7 @@ Per-source fields that control crawl depth and LLM behavior:
 | `crawlMaxPages`       | `20`             | Hard cap on pages visited per sync; bounds token spend                    |
 | `llmMaxTokens`        | handler default  | Override max generation tokens (e.g. `32000` for a 150-term glossary)     |
 | `llmRequestTimeoutMs` | provider default | Override LLM request timeout in ms (civics extraction can take 15–20 min) |
+| `fetchTimeoutMs`      | `30000`          | Override the source page's fetch timeout in ms (a slow Granicus archive)  |
 
 ## Development
 
