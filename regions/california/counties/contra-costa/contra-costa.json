@@ -2,7 +2,7 @@
   "name": "california-contra-costa",
   "displayName": "Contra Costa County",
   "description": "Contra Costa County civic data from official county government websites",
-  "version": "0.2.3",
+  "version": "0.3.0",
   "config": {
     "regionId": "california-contra-costa",
     "regionName": "Contra Costa County",
@@ -13,51 +13,92 @@
     "stateCode": "CA",
     "dataSources": [
       {
-        "url": "https://www.contracosta.ca.gov/AgendaCenter",
+        "url": "https://webapi.legistar.com/v1/contra-costa/events",
         "dataType": "meetings",
         "category": "Board of Supervisors",
-        "contentGoal": "Extract scheduled and past Contra Costa County Board of Supervisors meetings — meeting date, time, location, agenda PDF link, and minutes link when available. Each item should yield one Meeting record with externalId (date + body slug), title, body ('Contra Costa County Board of Supervisors'), scheduledAt (combined date + time), location, agendaUrl, minutesUrl.",
+        "sourceType": "api",
+        "contentGoal": "Contra Costa County Board of Supervisors meetings, regular and special, from the Clerk of the Board's Legistar Web API: date, time, location and agenda. The county website (contracosta.ca.gov) refuses automated requests; Legistar is where the Clerk publishes agendas.",
         "hints": [
-          "Contra Costa County Board of Supervisors publishes meeting agendas at this URL",
-          "Use these EXACT field names: externalId, title, body, scheduledAt, location, agendaUrl, minutesUrl",
-          "Past meetings and upcoming meetings may live on the same page or on tabbed/paginated sections — capture both when present"
-        ]
+          "Two Legistar bodies: 138 'BOARD OF SUPERVISORS' (regular meetings) and 251 'Board of Supervisors - Special Meeting'. Titles keep Legistar's body names, so special meetings stay distinct.",
+          "Legistar holds three placeholder events dated 2099-09-09, 2100-10-10 and 2199-09-09 with no agenda; the EventDate filter excludes them.",
+          "History starts in September 2023, when the Clerk moved to Legistar.",
+          "Minutes links are not mapped: the meeting record has no minutes-link field (opuspopuli#814)."
+        ],
+        "api": {
+          "resultsPath": "$",
+          "queryParams": {
+            "$filter": "(EventBodyId eq 138 or EventBodyId eq 251) and EventDate lt datetime'2090-01-01'",
+            "$orderby": "EventDate desc"
+          },
+          "pagination": {
+            "type": "offset",
+            "pageParam": "$skip",
+            "limitParam": "$top",
+            "limit": 100,
+            "maxPages": 20
+          },
+          "fieldMappings": {
+            "EventLocation": "location",
+            "EventAgendaFile": "agendaUrl"
+          },
+          "compositeFields": {
+            "body": "Contra Costa County Board of Supervisors",
+            "externalId": "california-contra-costa-legistar-{EventId}",
+            "title": "{EventBodyName} — {EventDate:date}",
+            "scheduledAt": {
+              "template": "{EventDate:date} {EventTime}",
+              "timezone": "America/Los_Angeles"
+            }
+          }
+        }
       },
       {
-        "url": "https://www.contracosta.ca.gov/9970/Board-of-Supervisors",
+        "url": "https://webapi.legistar.com/v1/contra-costa/officerecords",
         "dataType": "representatives",
         "category": "Board of Supervisors",
-        "contentGoal": "Extract Contra Costa County Board of Supervisors members — name, district number, party affiliation if listed, photo URL, contact info (phone, email, district office address), and profile page link. Construct externalId as 'california-contra-costa-supervisor-{district}' using the district number.",
+        "sourceType": "api",
+        "contentGoal": "Contra Costa County Board of Supervisors — one member per supervisorial district, from the Clerk of the Board's Legistar office records: name, district and email. The county website refuses automated requests, and the county GIS layers carry no email (one misspells two names).",
         "hints": [
-          "externalId: construct as 'california-contra-costa-supervisor-{district}' using the district number",
-          "The page uses a CivicPlus template structure with content wrapped in 'pageContent cpGrid' containers.",
-          "Representative data is likely contained within a specific widget or section with a unique ID like 'divToolbars' or a dedicated 'boardMembers' container.",
-          "Member names and photos are typically found in 'widgetBody' or 'widgetContent' divs with specific class prefixes like 'cp-PopOver' or 'widgetGraphicLinks'.",
-          "The HTML provided is truncated and lacks the main content section where the list of representatives would be rendered."
-        ]
-      },
-      {
-        "url": "https://www.contracostavote.gov/elections/",
-        "dataType": "propositions",
-        "category": "Ballot Measures",
-        "contentGoal": "Extract current and past ballot measures for Contra Costa County — measure identifier (letter/number), full title, election date, sponsoring jurisdiction, measure type (bond, tax, initiative, ordinance, charter amendment, etc.), summary description, and official outcome (passed/failed) where available.",
-        "hints": [
-          "Contra Costa County Registrar of Voters publishes ballot measures at this URL",
-          "Extract current and past ballot measures — measure letter/number, title, election date, jurisdiction (county, city, district), measure type (bond, tax, initiative, etc.), short description, and outcome when available",
-          "Use these EXACT field names: externalId, title, electionDate, jurisdiction, measureType, description, outcome"
-        ]
-      },
-      {
-        "url": "https://netfile.com/connect2/api/public/?aid=CCC",
-        "dataType": "campaign_finance",
-        "category": "Campaign Disclosure",
-        "contentGoal": "Extract campaign finance disclosure filings for Contra Costa County — committee name, filer type (candidate/measure committee), election, total contributions received, total expenditures made, and top contributors with amounts.",
-        "hints": [
-          "Contra Costa County campaign finance disclosure portal",
-          "Extract campaign finance filings — committee name, candidate or measure supported/opposed, filing date, total contributions, total expenditures, top contributors (name, amount), and reporting period",
-          "Use these EXACT field names: committeeId, committeeName, candidateOrMeasure, filingDate, totalContributions, totalExpenditures, reportingPeriod"
-        ]
+          "Legistar titles each seat in Roman numerals ('District III Supervisor'); {OfficeRecordTitle:number} gives the district as digits (opuspopuli#1618), which ties a supervisor to the boundary layer's SUP_DIST.",
+          "Body 138 keeps every member's record, past ones included (Federal Glover, District V, ended 2024-12-31). Ordered by end date, latest first, the first five are the sitting Board: when a seat changes hands the new member's record carries the later end date.",
+          "No photo, phone or website: Legistar has none, and the county's pages refuse automated requests. The authoritative GIS layer has phone and profile link, but phone needs contactInfo.offices, which a composite cannot build.",
+          "No scraped biography; the representatives sync generates one."
+        ],
+        "api": {
+          "resultsPath": "$",
+          "queryParams": {
+            "$filter": "OfficeRecordBodyId eq 138",
+            "$orderby": "OfficeRecordEndDate desc",
+            "$top": "5"
+          },
+          "fieldMappings": {
+            "OfficeRecordFullName": "name",
+            "OfficeRecordEmail": "contactInfo.email"
+          },
+          "compositeFields": {
+            "chamber": "Board of Supervisors",
+            "district": "{OfficeRecordTitle:number}",
+            "externalId": "california-contra-costa-supervisor-{OfficeRecordTitle:number}"
+          }
+        }
       }
-    ]
+    ],
+    "boundarySources": {
+      "ocdIdPrefix": "ocd-division/country:us/state:ca/county:contra_costa",
+      "geoportalLayers": [
+        {
+          "url": "https://gis.cccounty.us/arcgis/rest/services/_Authoritative/Board_of_Supervisor_Districts/MapServer/21",
+          "outFields": "SUP_DIST,SUP_NAME",
+          "jurisdictionType": "COUNTY_SUPERVISOR_DISTRICT",
+          "level": "COUNTY",
+          "nameField": "SUP_DIST",
+          "districtField": "SUP_DIST",
+          "fipsField": "SUP_DIST",
+          "fipsPrefix": "sup-06013-",
+          "ocdIdSegment": "/supervisorial_district:${district}",
+          "nameTemplate": "Contra Costa County Supervisorial District ${district}"
+        }
+      ]
+    }
   }
 }
