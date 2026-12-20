@@ -2,7 +2,7 @@
   "name": "california-contra-costa",
   "displayName": "Contra Costa County",
   "description": "Contra Costa County civic data from official county government websites",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "config": {
     "regionId": "california-contra-costa",
     "regionName": "Contra Costa County",
@@ -14,6 +14,10 @@
     "dataSources": [
       {
         "url": "https://webapi.legistar.com/v1/contra-costa/events",
+        "publisher": {
+          "name": "Contra Costa County Board of Supervisors (Legistar)",
+          "url": "https://contra-costa.legistar.com/Calendar.aspx"
+        },
         "dataType": "meetings",
         "category": "Board of Supervisors",
         "sourceType": "api",
@@ -54,6 +58,10 @@
       },
       {
         "url": "https://webapi.legistar.com/v1/contra-costa/officerecords",
+        "publisher": {
+          "name": "Contra Costa County Board of Supervisors (Legistar)",
+          "url": "https://contra-costa.legistar.com/People.aspx"
+        },
         "dataType": "representatives",
         "category": "Board of Supervisors",
         "sourceType": "api",
@@ -101,6 +109,10 @@
       },
       {
         "url": "https://www.contracostavote.gov/elections/",
+        "publisher": {
+          "name": "Contra Costa County Elections",
+          "url": "https://www.contracostavote.gov/elections/"
+        },
         "dataType": "propositions",
         "category": "Ballot Measures",
         "contentGoal": "Contra Costa County ballot measures — measure letter, title, election date, jurisdiction, measure type, description and outcome.",
@@ -114,6 +126,10 @@
       },
       {
         "url": "https://netfile.com/connect2/api/public/?aid=CCC",
+        "publisher": {
+          "name": "Contra Costa County Elections (NetFile)",
+          "url": "https://public.netfile.com/pub2/?aid=CCC"
+        },
         "dataType": "campaign_finance",
         "category": "Campaign Disclosure",
         "contentGoal": "Contra Costa County campaign finance disclosure filings — committees, contributions and expenditures.",

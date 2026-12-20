@@ -2,7 +2,7 @@
   "name": "california-solano",
   "displayName": "Solano County",
   "description": "Solano County civic data from official county government websites",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "config": {
     "regionId": "california-solano",
     "regionName": "Solano County",
@@ -14,6 +14,10 @@
     "dataSources": [
       {
         "url": "https://webapi.legistar.com/v1/solano/events",
+        "publisher": {
+          "name": "Solano County Board of Supervisors (Legistar)",
+          "url": "https://solano.legistar.com/Calendar.aspx"
+        },
         "dataType": "meetings",
         "category": "Board of Supervisors",
         "sourceType": "api",
@@ -48,6 +52,10 @@
       },
       {
         "url": "https://www.solanocounty.gov/government/board-supervisors",
+        "publisher": {
+          "name": "Solano County Board of Supervisors",
+          "url": "https://www.solanocounty.gov/government/board-supervisors"
+        },
         "dataType": "representatives",
         "category": "Board of Supervisors",
         "sourceType": "html_scrape",
@@ -131,6 +139,10 @@
       },
       {
         "url": "https://www.solanocounty.gov/government/registrar-voters/current-election-information",
+        "publisher": {
+          "name": "Solano County Registrar of Voters",
+          "url": "https://www.solanocounty.gov/government/registrar-voters/current-election-information"
+        },
         "dataType": "propositions",
         "category": "Ballot Measures — Impartial Analysis",
         "contentGoal": "Solano County local ballot measures for the current election, each with its impartial analysis. The Registrar's Current Election page lists every local measure with a row of PDFs — resolution or full text, impartial analysis, tax rate statement, arguments and rebuttals. One item per measure is read from its 'Impartial Analysis' link, which every measure has exactly once; that PDF is the plain-language account of what the measure does and becomes fullText via detailUrl.",
@@ -209,6 +221,10 @@
       },
       {
         "url": "https://campaign.solanocounty.com/CampaignDocsWebRetrieval/",
+        "publisher": {
+          "name": "Solano County Registrar of Voters (CampaignDocs)",
+          "url": "https://campaign.solanocounty.com/CampaignDocsWebRetrieval/"
+        },
         "dataType": "campaign_finance",
         "category": "Campaign Disclosure",
         "contentGoal": "Solano County campaign finance disclosure filings — committees, contributions and expenditures.",
