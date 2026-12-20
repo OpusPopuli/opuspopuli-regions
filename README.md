@@ -201,6 +201,7 @@ Per-source fields that control crawl depth, fetching, LLM behavior and declared 
 | `llmMaxTokens`        | handler default  | Override max generation tokens (e.g. `32000` for a 150-term glossary)     |
 | `llmRequestTimeoutMs` | provider default | Override LLM request timeout in ms (civics extraction can take 15–20 min) |
 | `fetchTimeoutMs`      | `30000`          | Override the source page's fetch timeout in ms (a slow Granicus archive)  |
+| `publisher`           | URL host         | Who publishes it and the page a reader can open: `{ name, url }`          |
 | `unavailable`         | —                | Can't be read: `{ reason, checkedOn }`. Kept, not deleted; syncs skip it  |
 | `gaps`                | —                | What a readable source lacks: `[{ field, reason, checkedOn }]`            |
 

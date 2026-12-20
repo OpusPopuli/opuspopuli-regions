@@ -2,7 +2,7 @@
   "name": "california",
   "displayName": "California",
   "description": "California civic and campaign finance data from official state government websites",
-  "version": "1.13.0",
+  "version": "1.14.0",
   "config": {
     "regionId": "california",
     "regionName": "California",
@@ -14,7 +14,10 @@
       "chambers": [
         {
           "districtType": "STATE_ASSEMBLY_DISTRICT",
-          "chamber": { "en": "Assembly", "es": "Asamblea" },
+          "chamber": {
+            "en": "Assembly",
+            "es": "Asamblea"
+          },
           "member": {
             "en": "state Assembly member",
             "es": "miembro de la Asamblea estatal"
@@ -22,14 +25,26 @@
         },
         {
           "districtType": "STATE_SENATE_DISTRICT",
-          "chamber": { "en": "Senate", "es": "Senado" },
-          "member": { "en": "state senator", "es": "senador estatal" }
+          "chamber": {
+            "en": "Senate",
+            "es": "Senado"
+          },
+          "member": {
+            "en": "state senator",
+            "es": "senador estatal"
+          }
         }
       ]
     },
     "countyBoard": {
-      "name": { "en": "Board of Supervisors", "es": "Junta de Supervisores" },
-      "member": { "en": "supervisor", "es": "supervisor" }
+      "name": {
+        "en": "Board of Supervisors",
+        "es": "Junta de Supervisores"
+      },
+      "member": {
+        "en": "supervisor",
+        "es": "supervisor"
+      }
     },
     "boundarySources": {
       "ocdIdPrefix": "ocd-division/country:us/state:ca",
@@ -171,6 +186,10 @@
     "dataSources": [
       {
         "url": "https://www.sos.ca.gov/elections/upcoming-elections",
+        "publisher": {
+          "name": "California Secretary of State",
+          "url": "https://www.sos.ca.gov/elections/upcoming-elections"
+        },
         "dataType": "election_dates",
         "sourceType": "html_scrape",
         "syncCadence": "0 5 * * 1",
@@ -217,7 +236,9 @@
               "extractionMethod": "regex",
               "regexPattern": "\\b(Primary|General|Special)\\b",
               "regexGroup": 1,
-              "transform": { "type": "lowercase" },
+              "transform": {
+                "type": "lowercase"
+              },
               "required": true
             },
             {
@@ -244,6 +265,10 @@
       },
       {
         "url": "https://api.census.gov/data/2024/acs/acs5?get=NAME,B19013_001E,B19013_001M,B01002_001E,B01002_001M,B25064_001E,B25064_001M&for=county:*&in=state:06",
+        "publisher": {
+          "name": "U.S. Census Bureau, American Community Survey",
+          "url": "https://www.census.gov/programs-surveys/acs"
+        },
         "dataType": "county_statistics",
         "syncCadence": "0 4 15 12 *",
         "sourceType": "api",
@@ -306,6 +331,10 @@
       },
       {
         "url": "https://api.census.gov/data/2024/acs/acs5/profile?get=NAME,DP02_0114PE,DP02_0114PM,DP03_0128PE,DP03_0128PM,DP04_0047PE,DP04_0047PM,DP04_0141PE,DP04_0141PM,DP04_0142PE,DP04_0142PM&for=county:*&in=state:06",
+        "publisher": {
+          "name": "U.S. Census Bureau, American Community Survey",
+          "url": "https://www.census.gov/programs-surveys/acs"
+        },
         "dataType": "county_statistics",
         "syncCadence": "0 4 15 12 *",
         "sourceType": "api",
@@ -375,6 +404,10 @@
       },
       {
         "url": "https://dof.ca.gov/media/docs/forecasting/Demographics/estimates-e1/E-1_2026_InternetVersion.xlsx",
+        "publisher": {
+          "name": "California Department of Finance, E-1 Population Estimates",
+          "url": "https://dof.ca.gov/forecasting/demographics/estimates-e1/"
+        },
         "dataType": "county_statistics",
         "syncCadence": "0 4 15 5 *",
         "sourceType": "bulk_download",
@@ -429,6 +462,10 @@
       },
       {
         "url": "https://bythenumbers.sco.ca.gov/resource/miui-wb29.csv?$where=fiscal_year%3D2024&$order=entity_name&$limit=100",
+        "publisher": {
+          "name": "California State Controller, By the Numbers",
+          "url": "https://bythenumbers.sco.ca.gov/"
+        },
         "dataType": "county_statistics",
         "syncCadence": "0 4 1 * *",
         "sourceType": "bulk_download",
@@ -478,6 +515,10 @@
       },
       {
         "url": "https://bythenumbers.sco.ca.gov/resource/uctr-c2j8.csv?$select=entity_name,%20fiscal_year,%20sum(case(category%3D'General%20Government'%20OR%20(category%3D'Debt%20Service%20and%20Capital%20Outlay'%20AND%20subcategory_1%3D'Capital%20Outlay'%20AND%20starts_with(line_description,%20'General%20Government_')),%20values,%20true,%200))%20as%20spending_general_government,%20sum(case(category%3D'Public%20Protection'%20OR%20(category%3D'Debt%20Service%20and%20Capital%20Outlay'%20AND%20subcategory_1%3D'Capital%20Outlay'%20AND%20starts_with(line_description,%20'Public%20Protection_')),%20values,%20true,%200))%20as%20spending_public_protection,%20sum(case((category%3D'Public%20Ways%20and%20Facilities,%20Health,%20and%20Sanitation'%20AND%20subcategory_1%3D'Public%20Ways%20and%20Facilities')%20OR%20(category%3D'Debt%20Service%20and%20Capital%20Outlay'%20AND%20subcategory_1%3D'Capital%20Outlay'%20AND%20starts_with(line_description,%20'Public%20Ways%20and%20Facilities_')),%20values,%20true,%200))%20as%20spending_public_ways,%20sum(case((category%3D'Public%20Ways%20and%20Facilities,%20Health,%20and%20Sanitation'%20AND%20subcategory_1%20IN%20('Health',%20'Sanitation'))%20OR%20(category%3D'Hospital%20Enterprise%20Fund%20Fund'%20AND%20NOT%20line_description%20IN%20('Intergovernmental%20Transfers%20Expense_Hospital%20Enterprise%20Fund',%20'Depreciation%20and%20Amortization%20Expenses_Hospital%20Enterprise%20Fund',%20'Loss%20on%20Disposal%20of%20Capital%20Assets_Hospital%20Enterprise%20Fund'))%20OR%20(category%3D'Debt%20Service%20and%20Capital%20Outlay'%20AND%20subcategory_1%3D'Capital%20Outlay'%20AND%20starts_with(line_description,%20'Health%20and%20Sanitation_')),%20values,%20true,%200))%20as%20spending_health_sanitation,%20sum(case(category%3D'Public%20Assistance'%20OR%20(category%3D'Debt%20Service%20and%20Capital%20Outlay'%20AND%20subcategory_1%3D'Capital%20Outlay'%20AND%20starts_with(line_description,%20'Public%20Assistance_')),%20values,%20true,%200))%20as%20spending_public_assistance,%20sum(case((category%3D'Education%20and%20Recreation%20and%20Cultural%20Services'%20AND%20subcategory_1%3D'Education')%20OR%20(category%3D'Debt%20Service%20and%20Capital%20Outlay'%20AND%20subcategory_1%3D'Capital%20Outlay'%20AND%20starts_with(line_description,%20'Education_')),%20values,%20true,%200))%20as%20spending_education,%20sum(case((category%3D'Education%20and%20Recreation%20and%20Cultural%20Services'%20AND%20subcategory_1%3D'Recreation%20and%20Cultural%20Services')%20OR%20(category%3D'Debt%20Service%20and%20Capital%20Outlay'%20AND%20subcategory_1%3D'Capital%20Outlay'%20AND%20starts_with(line_description,%20'Recreation%20and%20Cultural%20Services_')),%20values,%20true,%200))%20as%20spending_recreation_culture,%20sum(case(category%3D'Debt%20Service%20and%20Capital%20Outlay'%20AND%20subcategory_1%3D'Debt%20Service',%20values,%20true,%200))%20as%20spending_debt_service,%20sum(case(category%20IN%20('Internal%20Service%20Fund',%20'Conduit%20Financing',%20'Airport%20Enterprise%20Fund',%20'Electric%20Enterprise%20Fund',%20'Gas%20Enterprise%20Fund',%20'Harbor%20and%20Port%20Enterprise%20Fund',%20'Other%20Enterprise%20Fund',%20'Sewer%20Enterprise%20Fund',%20'Solid%20Waste%20Enterprise%20Fund',%20'Transit%20Enterprise%20Fund',%20'Water%20Enterprise%20Fund')%20OR%20(category%3D'Hospital%20Enterprise%20Fund%20Fund'%20AND%20line_description%20IN%20('Intergovernmental%20Transfers%20Expense_Hospital%20Enterprise%20Fund',%20'Depreciation%20and%20Amortization%20Expenses_Hospital%20Enterprise%20Fund',%20'Loss%20on%20Disposal%20of%20Capital%20Assets_Hospital%20Enterprise%20Fund')),%20values,%20true,%200))%20as%20outside_areas,%20sum(values)%20as%20all_lines&$where=fiscal_year%3D2024&$group=entity_name,%20fiscal_year&$order=entity_name&$limit=100",
+        "publisher": {
+          "name": "California State Controller, By the Numbers",
+          "url": "https://bythenumbers.sco.ca.gov/"
+        },
         "dataType": "county_statistics",
         "syncCadence": "0 4 1 * *",
         "sourceType": "bulk_download",
@@ -566,6 +607,10 @@
       },
       {
         "url": "https://elections.cdn.sos.ca.gov/sov/2026-primary/sov/03-voter-participation-stats-by-county.pdf",
+        "publisher": {
+          "name": "California Secretary of State, Statement of Vote",
+          "url": "https://elections.cdn.sos.ca.gov/sov/2026-primary/sov/03-voter-participation-stats-by-county.pdf"
+        },
         "dataType": "county_statistics",
         "syncCadence": "0 4 15 * *",
         "sourceType": "bulk_download",
@@ -617,6 +662,10 @@
       },
       {
         "url": "https://elections.cdn.sos.ca.gov/statewide-elections/2026-general/sov/03-voter-participation-stats-by-county.pdf",
+        "publisher": {
+          "name": "California Secretary of State, Statement of Vote",
+          "url": "https://elections.cdn.sos.ca.gov/statewide-elections/2026-general/sov/03-voter-participation-stats-by-county.pdf"
+        },
         "dataType": "county_statistics",
         "syncCadence": "0 4 15 * *",
         "sourceType": "bulk_download",
@@ -666,6 +715,10 @@
       },
       {
         "url": "https://elections.cdn.sos.ca.gov/statewide-elections/2026-general/sov/20-gov.xlsx",
+        "publisher": {
+          "name": "California Secretary of State, Statement of Vote",
+          "url": "https://elections.cdn.sos.ca.gov/statewide-elections/2026-general/sov/20-gov.xlsx"
+        },
         "dataType": "county_thresholds",
         "syncCadence": "0 4 15 * *",
         "sourceType": "bulk_download",
@@ -711,6 +764,10 @@
       },
       {
         "url": "https://www2.census.gov/programs-surveys/popest/datasets/2020-2024/counties/totals/co-est2024-alldata.csv",
+        "publisher": {
+          "name": "U.S. Census Bureau, Population Estimates",
+          "url": "https://www.census.gov/programs-surveys/popest.html"
+        },
         "dataType": "county_thresholds",
         "syncCadence": "0 4 15 * *",
         "sourceType": "bulk_download",
@@ -743,6 +800,10 @@
       },
       {
         "url": "https://elections.cdn.sos.ca.gov/ror/ror-odd-year-2025/county.xlsx",
+        "publisher": {
+          "name": "California Secretary of State, Report of Registration",
+          "url": "https://elections.cdn.sos.ca.gov/ror/ror-odd-year-2025/county.xlsx"
+        },
         "dataType": "county_thresholds",
         "syncCadence": "0 4 15 * *",
         "sourceType": "bulk_download",
@@ -768,6 +829,10 @@
       },
       {
         "url": "https://www.sos.ca.gov/elections/ballot-measures/qualified-ballot-measures",
+        "publisher": {
+          "name": "California Secretary of State",
+          "url": "https://www.sos.ca.gov/elections/ballot-measures/qualified-ballot-measures"
+        },
         "dataType": "propositions",
         "syncCadence": "0 2 * * 0",
         "contentGoal": "Extract qualified ballot measures with measure ID, title, brief description, and election date",
@@ -793,6 +858,10 @@
       },
       {
         "url": "https://oag.ca.gov/initiatives/active-measures",
+        "publisher": {
+          "name": "California Attorney General",
+          "url": "https://oag.ca.gov/initiatives/active-measures"
+        },
         "dataType": "propositions",
         "sourceType": "html_scrape",
         "syncCadence": "0 2 * * *",
@@ -872,6 +941,10 @@
       },
       {
         "url": "https://www.assembly.ca.gov/schedules-publications/daily-file",
+        "publisher": {
+          "name": "California State Assembly",
+          "url": "https://www.assembly.ca.gov/schedules-publications/daily-file"
+        },
         "dataType": "meetings",
         "syncCadence": "0 2 * * *",
         "contentGoal": "Extract scheduled Assembly committee hearings: the committee (title), when it meets (scheduledAt), where (location), and the agenda link (agendaUrl)",
@@ -891,6 +964,10 @@
       },
       {
         "url": "https://www.assembly.ca.gov/assemblymembers",
+        "publisher": {
+          "name": "California State Assembly",
+          "url": "https://www.assembly.ca.gov/assemblymembers"
+        },
         "dataType": "representatives",
         "syncCadence": "0 2 * * *",
         "contentGoal": "Extract Assembly members with name, district number, party affiliation, photo, and profile page link",
@@ -938,6 +1015,10 @@
       },
       {
         "url": "https://www.senate.ca.gov/senators",
+        "publisher": {
+          "name": "California State Senate",
+          "url": "https://www.senate.ca.gov/senators"
+        },
         "dataType": "representatives",
         "syncCadence": "0 2 * * *",
         "contentGoal": "Extract Senators with name, district number, party affiliation, photo, and Capitol/district office contact information",
@@ -1043,6 +1124,10 @@
       },
       {
         "url": "https://clerk.assembly.ca.gov/legislative-publications/daily-journals",
+        "publisher": {
+          "name": "California State Assembly, Chief Clerk",
+          "url": "https://clerk.assembly.ca.gov/legislative-publications/daily-journals"
+        },
         "dataType": "meetings",
         "syncCadence": "0 2 * * *",
         "sourceType": "pdf_archive",
@@ -1066,6 +1151,10 @@
       },
       {
         "url": "https://clerk.assembly.ca.gov/legislative-publications/weekly-histories",
+        "publisher": {
+          "name": "California State Assembly, Chief Clerk",
+          "url": "https://clerk.assembly.ca.gov/legislative-publications/weekly-histories"
+        },
         "dataType": "meetings",
         "syncCadence": "0 3 * * 6",
         "sourceType": "pdf_archive",
@@ -1090,9 +1179,16 @@
       },
       {
         "url": "https://www.senate.ca.gov/calendar?committeeHearings=1",
+        "publisher": {
+          "name": "California State Senate",
+          "url": "https://www.senate.ca.gov/calendar?committeeHearings=1"
+        },
         "dataType": "meetings",
         "syncCadence": "0 2 * * *",
-        "dateQueryParams": { "startDate": "-30d", "endDate": "+60d" },
+        "dateQueryParams": {
+          "startDate": "-30d",
+          "endDate": "+60d"
+        },
         "contentGoal": "Extract Senate committee hearings from the Senate events calendar: the committee (title), when it meets (scheduledAt), where (location), and the agenda link (agendaUrl)",
         "category": "Senate",
         "hints": [
@@ -1110,6 +1206,10 @@
       },
       {
         "url": "https://campaignfinance.cdn.sos.ca.gov/dbwebexport.zip",
+        "publisher": {
+          "name": "California Secretary of State (CAL-ACCESS)",
+          "url": "https://cal-access.sos.ca.gov/"
+        },
         "dataType": "campaign_finance",
         "syncCadence": "0 2 * * *",
         "sourceType": "bulk_download",
@@ -1154,6 +1254,10 @@
       },
       {
         "url": "https://campaignfinance.cdn.sos.ca.gov/dbwebexport.zip",
+        "publisher": {
+          "name": "California Secretary of State (CAL-ACCESS)",
+          "url": "https://cal-access.sos.ca.gov/"
+        },
         "dataType": "campaign_finance",
         "syncCadence": "0 2 * * *",
         "sourceType": "bulk_download",
@@ -1189,6 +1293,10 @@
       },
       {
         "url": "https://campaignfinance.cdn.sos.ca.gov/dbwebexport.zip",
+        "publisher": {
+          "name": "California Secretary of State (CAL-ACCESS)",
+          "url": "https://cal-access.sos.ca.gov/"
+        },
         "dataType": "campaign_finance",
         "syncCadence": "0 2 * * *",
         "sourceType": "bulk_download",
@@ -1224,6 +1332,10 @@
       },
       {
         "url": "https://campaignfinance.cdn.sos.ca.gov/dbwebexport.zip",
+        "publisher": {
+          "name": "California Secretary of State (CAL-ACCESS)",
+          "url": "https://cal-access.sos.ca.gov/"
+        },
         "dataType": "campaign_finance",
         "syncCadence": "0 2 * * *",
         "sourceType": "bulk_download",
@@ -1251,6 +1363,10 @@
       },
       {
         "url": "https://campaignfinance.cdn.sos.ca.gov/dbwebexport.zip",
+        "publisher": {
+          "name": "California Secretary of State (CAL-ACCESS)",
+          "url": "https://cal-access.sos.ca.gov/"
+        },
         "dataType": "campaign_finance",
         "syncCadence": "0 2 * * *",
         "sourceType": "bulk_download",
@@ -1280,6 +1396,10 @@
       },
       {
         "url": "https://campaignfinance.cdn.sos.ca.gov/dbwebexport.zip",
+        "publisher": {
+          "name": "California Secretary of State (CAL-ACCESS)",
+          "url": "https://cal-access.sos.ca.gov/"
+        },
         "dataType": "campaign_finance",
         "syncCadence": "0 2 * * *",
         "sourceType": "bulk_download",
@@ -1308,6 +1428,10 @@
       },
       {
         "url": "https://campaignfinance.cdn.sos.ca.gov/dbwebexport.zip",
+        "publisher": {
+          "name": "California Secretary of State (CAL-ACCESS)",
+          "url": "https://cal-access.sos.ca.gov/"
+        },
         "dataType": "campaign_finance",
         "syncCadence": "0 2 * * *",
         "sourceType": "bulk_download",
@@ -1334,6 +1458,10 @@
       },
       {
         "url": "https://downloads.leginfo.legislature.ca.gov/",
+        "publisher": {
+          "name": "California Legislative Information",
+          "url": "https://downloads.leginfo.legislature.ca.gov/"
+        },
         "dataType": "bills",
         "syncCadence": "0 2 * * *",
         "sourceType": "bulk_download",
@@ -1406,6 +1534,10 @@
       },
       {
         "url": "https://downloads.leginfo.legislature.ca.gov/",
+        "publisher": {
+          "name": "California Legislative Information",
+          "url": "https://downloads.leginfo.legislature.ca.gov/"
+        },
         "dataType": "bills",
         "syncCadence": "0 2 * * *",
         "sourceType": "bulk_download",
@@ -1460,6 +1592,10 @@
       },
       {
         "url": "https://downloads.leginfo.legislature.ca.gov/",
+        "publisher": {
+          "name": "California Legislative Information",
+          "url": "https://downloads.leginfo.legislature.ca.gov/"
+        },
         "dataType": "bills",
         "syncCadence": "0 2 * * *",
         "sourceType": "bulk_download",
@@ -1505,6 +1641,10 @@
       },
       {
         "url": "https://downloads.leginfo.legislature.ca.gov/",
+        "publisher": {
+          "name": "California Legislative Information",
+          "url": "https://downloads.leginfo.legislature.ca.gov/"
+        },
         "dataType": "bills",
         "syncCadence": "0 2 * * *",
         "sourceType": "bulk_download",
@@ -1547,6 +1687,10 @@
       },
       {
         "url": "https://downloads.leginfo.legislature.ca.gov/",
+        "publisher": {
+          "name": "California Legislative Information",
+          "url": "https://downloads.leginfo.legislature.ca.gov/"
+        },
         "dataType": "bills",
         "syncCadence": "0 2 * * *",
         "sourceType": "bulk_download",
@@ -1588,6 +1732,10 @@
       },
       {
         "url": "https://downloads.leginfo.legislature.ca.gov/",
+        "publisher": {
+          "name": "California Legislative Information",
+          "url": "https://downloads.leginfo.legislature.ca.gov/"
+        },
         "dataType": "bills",
         "syncCadence": "0 2 * * *",
         "sourceType": "bulk_download",
@@ -1641,6 +1789,10 @@
       },
       {
         "url": "https://downloads.leginfo.legislature.ca.gov/",
+        "publisher": {
+          "name": "California Legislative Information",
+          "url": "https://downloads.leginfo.legislature.ca.gov/"
+        },
         "dataType": "bills",
         "syncCadence": "0 2 * * *",
         "sourceType": "bulk_download",
@@ -1690,6 +1842,10 @@
       },
       {
         "url": "https://downloads.leginfo.legislature.ca.gov/",
+        "publisher": {
+          "name": "California Legislative Information",
+          "url": "https://downloads.leginfo.legislature.ca.gov/"
+        },
         "dataType": "bills",
         "syncCadence": "0 2 * * *",
         "sourceType": "bulk_download",
@@ -1713,6 +1869,10 @@
       },
       {
         "url": "https://downloads.leginfo.legislature.ca.gov/",
+        "publisher": {
+          "name": "California Legislative Information",
+          "url": "https://downloads.leginfo.legislature.ca.gov/"
+        },
         "dataType": "bills",
         "syncCadence": "0 2 * * *",
         "sourceType": "bulk_download",
@@ -1765,6 +1925,10 @@
       },
       {
         "url": "https://downloads.leginfo.legislature.ca.gov/",
+        "publisher": {
+          "name": "California Legislative Information",
+          "url": "https://downloads.leginfo.legislature.ca.gov/"
+        },
         "dataType": "bills",
         "syncCadence": "0 2 * * *",
         "sourceType": "bulk_download",
@@ -1807,6 +1971,10 @@
       },
       {
         "url": "https://www.assembly.ca.gov/resources/legislative-process",
+        "publisher": {
+          "name": "California State Assembly",
+          "url": "https://www.assembly.ca.gov/resources/legislative-process"
+        },
         "dataType": "civics",
         "syncCadence": "0 2 * * 0",
         "contentGoal": "Extract civic content from this page and any sibling pages under /resources/ — chambers and leadership, measure types and voting thresholds, ordered lifecycle stages a bill passes through, Governor action timing, glossary of legislative terms, and citizen participation guidance. Each visited page typically contributes only one slice of the CivicsBlock (e.g., the glossary page fills `glossary[]`; the legislative-process page fills `lifecycleStages[]`); the prompt-service generates plain-language rewrites alongside the verbatim source text on every field.",
@@ -1829,6 +1997,10 @@
       },
       {
         "url": "https://www.senate.ca.gov/citizens-guide/legislative-process",
+        "publisher": {
+          "name": "California State Senate",
+          "url": "https://www.senate.ca.gov/citizens-guide/legislative-process"
+        },
         "dataType": "civics",
         "syncCadence": "0 2 * * 0",
         "contentGoal": "Extract civic content for the California State Senate (the upper chamber): the Senate chamber and its leadership, the ordered lifecycle stages a bill passes through, Senate vote thresholds, Governor action timing, and the glossary of legislative terms. Complements the Assembly civics source so the merged CivicsBlock covers BOTH chambers. Each visited page under the Senate Citizens' Guide typically contributes one slice (the legislative-process page fills lifecycleStages[]; the glossary page fills glossary[]).",
@@ -1846,6 +2018,10 @@
       },
       {
         "url": "https://www.sos.ca.gov/elections/ballot-measures/how-qualify-initiative",
+        "publisher": {
+          "name": "California Secretary of State",
+          "url": "https://www.sos.ca.gov/elections/ballot-measures/how-qualify-initiative"
+        },
         "dataType": "civics",
         "syncCadence": "0 2 * * 0",
         "contentGoal": "Extract direct-democracy civic content from the California Secretary of State's ballot-measure pages: the measure types voters can enact directly (Initiative Statute, Initiative Constitutional Amendment, Referendum, and the Recall), the qualification lifecycle a ballot measure passes through (signature gathering, signature verification / random sampling, qualification for the ballot, and the statewide general-election vote), voter-participation citizen actions, and a glossary of initiative / referendum terms. These measure types reach the voters directly (reachesGovernor: false), distinguishing them from legislature-passed bills.",
@@ -1885,9 +2061,9 @@
       "^ABOUT YOUR Senator\\s+",
       "^Representing California Senate District \\d+ State Senator\\s+",
       "^Senate President Pro Tempore Emeritus Senator\\s+",
-      "\\s*(?:Read Bio|Read More|Learn More(?:\\s+About\\s+[\\w\u2019'.-]+)?)\\s*$",
+      "\\s*(?:Read Bio|Read More|Learn More(?:\\s+About\\s+[\\w’'.-]+)?)\\s*$",
       "^Subscribe to Supervisor [^.]{1,60}? Newsletter\\s+",
-      "^Representing [A-Z][A-Za-z ]{1,30} County[\u2019']s \\d+(?:st|nd|rd|th) District\\s+"
+      "^Representing [A-Z][A-Za-z ]{1,30} County[’']s \\d+(?:st|nd|rd|th) District\\s+"
     ]
   }
 }

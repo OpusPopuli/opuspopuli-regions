@@ -2,7 +2,7 @@
   "name": "california-sonoma",
   "displayName": "Sonoma County",
   "description": "Sonoma County civic data from official county government websites",
-  "version": "0.11.0",
+  "version": "0.12.0",
   "config": {
     "regionId": "california-sonoma",
     "regionName": "Sonoma County",
@@ -31,6 +31,10 @@
     "dataSources": [
       {
         "url": "https://webapi.legistar.com/v1/sonoma-county/events",
+        "publisher": {
+          "name": "Sonoma County Board of Supervisors (Legistar)",
+          "url": "https://sonoma-county.legistar.com/Calendar.aspx"
+        },
         "dataType": "meetings",
         "category": "Board of Supervisors",
         "sourceType": "api",
@@ -73,6 +77,10 @@
       },
       {
         "url": "https://sonomacounty.gov/administrative-support-and-fiscal-services/board-of-supervisors",
+        "publisher": {
+          "name": "Sonoma County Board of Supervisors",
+          "url": "https://sonomacounty.gov/administrative-support-and-fiscal-services/board-of-supervisors"
+        },
         "dataType": "representatives",
         "category": "Board of Supervisors",
         "contentGoal": "Extract all 5 Sonoma County Board of Supervisors members. For each: name (from img alt or h3 a text), district (digit only from 'Supervisor, District X' text), photoUrl (absolute URL), website (href of h3 a link). externalId = 'sonoma-district-' + district number. Construct externalId as 'california-sonoma-supervisor-{district}' using the district number.",
@@ -155,6 +163,10 @@
       },
       {
         "url": "https://sonomacounty.gov/administrative-support-and-fiscal-services/registrar-of-voters/elections",
+        "publisher": {
+          "name": "Sonoma County Registrar of Voters",
+          "url": "https://sonomacounty.gov/administrative-support-and-fiscal-services/registrar-of-voters/elections"
+        },
         "dataType": "propositions",
         "category": "Ballot Measures — Voter Guide",
         "contentGoal": "Attach the County Voter Information Guide document to each local ballot measure, so the measure's own text can be read and analysed. The seed URL is a hub; linkDiscovery navigates to each election's measures-on-the-ballot page, where every local measure links its guide as a PDF. That PDF carries the ballot question, the County Counsel's impartial analysis, the Auditor's fiscal impact statement, the arguments and rebuttals, and the FULL TEXT of the measure (the ordinance or resolution). Each measure yields externalId, title, electionDate, status and detailUrl; detailUrl is what the pipeline turns into fullText.",
@@ -244,6 +256,10 @@
       },
       {
         "url": "https://sonomacounty.gov/administrative-support-and-fiscal-services/registrar-of-voters/elections",
+        "publisher": {
+          "name": "Sonoma County Registrar of Voters",
+          "url": "https://sonomacounty.gov/administrative-support-and-fiscal-services/registrar-of-voters/elections"
+        },
         "dataType": "propositions",
         "category": "Ballot Measures",
         "contentGoal": "Extract the ballot measures filed for each Sonoma County election. The seed URL is a hub; linkDiscovery navigates to each election's 'List of Local Measures That Were Filed' page, which is the extraction target. Each measure yields externalId, title, electionDate, summary, and status.",
@@ -276,6 +292,10 @@
       },
       {
         "url": "https://netfile.com/public/landing/SON/campaign",
+        "publisher": {
+          "name": "Sonoma County Registrar of Voters (NetFile)",
+          "url": "https://netfile.com/public/landing/SON/campaign"
+        },
         "dataType": "campaign_finance",
         "category": "Campaign Disclosure",
         "contentGoal": "Extract campaign finance disclosure filings for Sonoma County — committee name, filer type (candidate/measure committee), election, total contributions received, total expenditures made, and top contributors with amounts.",

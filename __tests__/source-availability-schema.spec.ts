@@ -102,4 +102,37 @@ describe('Source availability (opuspopuli#1600)', () => {
     );
     expect(result.valid).toBe(false);
   });
+
+  describe('publisher', () => {
+    it('accepts a name and an https page', () => {
+      const result = validateRegionFile(
+        withSource({
+          publisher: {
+            name: 'Sacramento County Voter Registration and Elections (NetFile)',
+            url: 'https://public.netfile.com/pub2/?aid=SCO',
+          },
+        }),
+        schemaPath,
+      );
+      expect(result.valid).toBe(true);
+    });
+
+    it('rejects a page that is not https', () => {
+      const result = validateRegionFile(
+        withSource({
+          publisher: { name: 'County', url: 'http://example.com/' },
+        }),
+        schemaPath,
+      );
+      expect(result.valid).toBe(false);
+    });
+
+    it('rejects a publisher without a name', () => {
+      const result = validateRegionFile(
+        withSource({ publisher: { url: 'https://example.gov/' } }),
+        schemaPath,
+      );
+      expect(result.valid).toBe(false);
+    });
+  });
 });

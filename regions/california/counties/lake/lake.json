@@ -2,7 +2,7 @@
   "name": "california-lake",
   "displayName": "Lake County",
   "description": "Lake County civic data from official county government websites",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "config": {
     "regionId": "california-lake",
     "regionName": "Lake County",
@@ -14,6 +14,10 @@
     "dataSources": [
       {
         "url": "https://webapi.legistar.com/v1/countyoflake/events",
+        "publisher": {
+          "name": "Lake County Board of Supervisors (Legistar)",
+          "url": "https://countyoflake.legistar.com/Calendar.aspx"
+        },
         "dataType": "meetings",
         "category": "Board of Supervisors",
         "sourceType": "api",
@@ -47,6 +51,10 @@
       },
       {
         "url": "https://www.lakecountyca.gov/1116/Board-of-Supervisors",
+        "publisher": {
+          "name": "Lake County Board of Supervisors",
+          "url": "https://www.lakecountyca.gov/1116/Board-of-Supervisors"
+        },
         "dataType": "representatives",
         "category": "Board of Supervisors",
         "contentGoal": "Lake County Board of Supervisors — one member per supervisorial district, from the county's Board of Supervisors page, which carries a staff-directory card for each supervisor (name, district, email, phone, photo).",
@@ -166,6 +174,10 @@
       },
       {
         "url": "https://www.lakecountyca.gov/818/Registrar-of-Voters",
+        "publisher": {
+          "name": "Lake County Registrar of Voters",
+          "url": "https://www.lakecountyca.gov/818/Registrar-of-Voters"
+        },
         "dataType": "propositions",
         "category": "Ballot Measures — Voter's Pamphlet",
         "contentGoal": "Lake County local ballot measures, each with its section of the county Voter's Pamphlet. The seed URL is the Registrar of Voters hub, which lists the current election and every past election since 2018, each on its own page; linkDiscovery follows the five most recent. Each election page has a 'Local Measures' section linking one PDF per measure — the pamphlet pages carrying the ballot question, the measure text, the impartial analysis and the arguments. Each measure yields externalId, title, electionDate, status and detailUrl; detailUrl is what the pipeline turns into fullText.",
@@ -255,6 +267,10 @@
       },
       {
         "url": "https://www.southtechhosting.com/LakeCounty/CampaignDocsWebRetrieval/",
+        "publisher": {
+          "name": "Lake County Registrar of Voters (CampaignDocs)",
+          "url": "https://www.southtechhosting.com/LakeCounty/CampaignDocsWebRetrieval/"
+        },
         "dataType": "campaign_finance",
         "category": "Campaign Disclosure",
         "contentGoal": "Lake County campaign finance disclosure filings — committees, contributions and expenditures.",

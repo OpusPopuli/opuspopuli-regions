@@ -2,7 +2,7 @@
   "name": "california-napa",
   "displayName": "Napa County",
   "description": "Napa County civic data from official county government websites",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "config": {
     "regionId": "california-napa",
     "regionName": "Napa County",
@@ -31,6 +31,10 @@
     "dataSources": [
       {
         "url": "https://webapi.legistar.com/v1/napa/events",
+        "publisher": {
+          "name": "Napa County Board of Supervisors (Legistar)",
+          "url": "https://napa.legistar.com/Calendar.aspx"
+        },
         "dataType": "meetings",
         "category": "Board of Supervisors",
         "sourceType": "api",
@@ -64,6 +68,10 @@
       },
       {
         "url": "https://gis.napacounty.gov/arcgis/rest/services/Hosted/Supervisor_Districts_2022/FeatureServer/0/query",
+        "publisher": {
+          "name": "Napa County GIS: Supervisor Districts",
+          "url": "https://gis.napacounty.gov/arcgis/rest/services/Hosted/Supervisor_Districts_2022/FeatureServer/0"
+        },
         "dataType": "representatives",
         "category": "Board of Supervisors",
         "sourceType": "api",
@@ -86,6 +94,10 @@
       },
       {
         "url": "https://www.napacounty.gov/396/Elections",
+        "publisher": {
+          "name": "Napa County Elections Division",
+          "url": "https://www.napacounty.gov/396/Elections"
+        },
         "dataType": "propositions",
         "category": "Ballot Measures",
         "contentGoal": "Extract current and past ballot measures for Napa County — measure identifier (letter/number), full title, election date, sponsoring jurisdiction, measure type (bond, tax, initiative, ordinance, charter amendment, etc.), summary description, and official outcome (passed/failed) where available.",
@@ -101,6 +113,10 @@
       },
       {
         "url": "https://www.napacounty.gov/405/Campaign-Statements",
+        "publisher": {
+          "name": "Napa County Elections Division",
+          "url": "https://www.napacounty.gov/405/Campaign-Statements"
+        },
         "dataType": "campaign_finance",
         "category": "Campaign Disclosure",
         "contentGoal": "Extract campaign finance disclosure filings for Napa County — committee name, filer type (candidate/measure committee), election, total contributions received, total expenditures made, and top contributors with amounts.",

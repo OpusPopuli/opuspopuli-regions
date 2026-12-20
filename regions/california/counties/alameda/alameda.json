@@ -2,7 +2,7 @@
   "name": "california-alameda",
   "displayName": "Alameda County",
   "description": "Alameda County civic data from official county government websites",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "config": {
     "regionId": "california-alameda",
     "regionName": "Alameda County",
@@ -14,6 +14,10 @@
     "dataSources": [
       {
         "url": "https://alamedacounty.granicus.com/ViewPublisher.php?view_id=2",
+        "publisher": {
+          "name": "Alameda County Board of Supervisors (Granicus)",
+          "url": "https://alamedacounty.granicus.com/ViewPublisher.php?view_id=2"
+        },
         "dataType": "meetings",
         "category": "Board of Supervisors",
         "sourceType": "html_scrape",
@@ -126,6 +130,10 @@
       },
       {
         "url": "https://bos.alamedacountyca.gov/",
+        "publisher": {
+          "name": "Alameda County Board of Supervisors",
+          "url": "https://bos.alamedacountyca.gov/"
+        },
         "dataType": "representatives",
         "category": "Board of Supervisors",
         "sourceType": "html_scrape",
@@ -227,6 +235,10 @@
       },
       {
         "url": "https://acvote.alamedacountyca.gov/election-information/elections?submit=true&componentID=1509074125102&iwPreActions=ajaxElection&id=260",
+        "publisher": {
+          "name": "Alameda County Registrar of Voters",
+          "url": "https://acvote.alamedacountyca.gov/election-information/elections"
+        },
         "dataType": "propositions",
         "category": "Ballot Measures",
         "sourceType": "html_scrape",
@@ -300,6 +312,10 @@
       },
       {
         "url": "https://acvote.alamedacountyca.gov/election-information/elections?submit=true&componentID=1509074125102&iwPreActions=ajaxElection&id=259",
+        "publisher": {
+          "name": "Alameda County Registrar of Voters",
+          "url": "https://acvote.alamedacountyca.gov/election-information/elections"
+        },
         "dataType": "propositions",
         "category": "Ballot Measures",
         "sourceType": "html_scrape",
@@ -373,6 +389,10 @@
       },
       {
         "url": "https://netfile.com/connect2/api/public/?aid=COA",
+        "publisher": {
+          "name": "Alameda County Registrar of Voters (NetFile)",
+          "url": "https://public.netfile.com/pub2/?aid=COA"
+        },
         "dataType": "campaign_finance",
         "category": "Campaign Disclosure",
         "contentGoal": "Alameda County campaign finance disclosure filings — committees, contributions and expenditures.",

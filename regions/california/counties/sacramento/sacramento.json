@@ -2,7 +2,7 @@
   "name": "california-sacramento",
   "displayName": "Sacramento County",
   "description": "Sacramento County civic data from official county government websites",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "config": {
     "regionId": "california-sacramento",
     "regionName": "Sacramento County",
@@ -14,6 +14,10 @@
     "dataSources": [
       {
         "url": "https://agendanet.saccounty.gov/BoardOfSupervisors",
+        "publisher": {
+          "name": "Sacramento County Board of Supervisors (Agenda Online)",
+          "url": "https://agendanet.saccounty.gov/BoardOfSupervisors"
+        },
         "dataType": "meetings",
         "category": "Board of Supervisors",
         "sourceType": "html_scrape",
@@ -119,6 +123,10 @@
       },
       {
         "url": "https://www.bos.saccounty.gov/",
+        "publisher": {
+          "name": "Sacramento County Board of Supervisors",
+          "url": "https://www.bos.saccounty.gov/"
+        },
         "dataType": "representatives",
         "category": "Board of Supervisors",
         "sourceType": "html_scrape",
@@ -222,6 +230,10 @@
       },
       {
         "url": "https://elections.saccounty.gov/content/vre/us/en/election-information/current-measure-information.html",
+        "publisher": {
+          "name": "Sacramento County Voter Registration and Elections",
+          "url": "https://elections.saccounty.gov/content/vre/us/en/election-information/current-measure-information.html"
+        },
         "dataType": "propositions",
         "category": "Ballot Measures",
         "sourceType": "html_scrape",
@@ -309,6 +321,10 @@
       },
       {
         "url": "https://netfile.com/connect2/api/public/?aid=SCO",
+        "publisher": {
+          "name": "Sacramento County Voter Registration and Elections (NetFile)",
+          "url": "https://public.netfile.com/pub2/?aid=SCO"
+        },
         "dataType": "campaign_finance",
         "category": "Campaign Disclosure",
         "contentGoal": "Sacramento County campaign finance disclosure filings — committees, contributions and expenditures.",

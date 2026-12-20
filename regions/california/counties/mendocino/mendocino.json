@@ -2,7 +2,7 @@
   "name": "california-mendocino",
   "displayName": "Mendocino County",
   "description": "Mendocino County civic data from official county government websites",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "config": {
     "regionId": "california-mendocino",
     "regionName": "Mendocino County",
@@ -14,6 +14,10 @@
     "dataSources": [
       {
         "url": "https://webapi.legistar.com/v1/mendocino/events",
+        "publisher": {
+          "name": "Mendocino County Board of Supervisors (Legistar)",
+          "url": "https://mendocino.legistar.com/Calendar.aspx"
+        },
         "dataType": "meetings",
         "category": "Board of Supervisors",
         "sourceType": "api",
@@ -47,6 +51,10 @@
       },
       {
         "url": "https://services5.arcgis.com/8y4r60VTvWj2wnDH/arcgis/rest/services/Supervisorial_Districts/FeatureServer/0/query",
+        "publisher": {
+          "name": "Mendocino County GIS: Supervisorial Districts",
+          "url": "https://services5.arcgis.com/8y4r60VTvWj2wnDH/arcgis/rest/services/Supervisorial_Districts/FeatureServer/0"
+        },
         "dataType": "representatives",
         "category": "Board of Supervisors",
         "sourceType": "api",
@@ -70,6 +78,10 @@
       },
       {
         "url": "https://www.mendocinocounty.gov/government/assessor-county-clerk-recorder-elections/vitals-fees/measures-on-the-ballot",
+        "publisher": {
+          "name": "Mendocino County Elections",
+          "url": "https://www.mendocinocounty.gov/government/assessor-county-clerk-recorder-elections/vitals-fees/measures-on-the-ballot"
+        },
         "dataType": "propositions",
         "category": "Ballot Measures",
         "contentGoal": "Mendocino County ballot measures from the Elections office's measures page.",
@@ -83,6 +95,10 @@
       },
       {
         "url": "https://www.co.mendocino.ca.us/acr/cgi-bin/statementsFR.pl",
+        "publisher": {
+          "name": "Mendocino County Elections",
+          "url": "https://www.co.mendocino.ca.us/acr/cgi-bin/statementsFR.pl"
+        },
         "dataType": "campaign_finance",
         "category": "Campaign Disclosure",
         "contentGoal": "Mendocino County campaign finance disclosure filings — committees, contributions and expenditures.",

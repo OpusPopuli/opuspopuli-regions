@@ -2,7 +2,7 @@
   "name": "california-marin",
   "displayName": "Marin County",
   "description": "Marin County civic data from official county government websites",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "config": {
     "regionId": "california-marin",
     "regionName": "Marin County",
@@ -14,6 +14,10 @@
     "dataSources": [
       {
         "url": "https://marin.granicus.com/ViewPublisher.php?view_id=33",
+        "publisher": {
+          "name": "Marin County Board of Supervisors (Granicus)",
+          "url": "https://marin.granicus.com/ViewPublisher.php?view_id=33"
+        },
         "dataType": "meetings",
         "category": "Board of Supervisors",
         "sourceType": "html_scrape",
@@ -111,6 +115,10 @@
       },
       {
         "url": "https://services6.arcgis.com/T8eS7sop5hLmgRRH/arcgis/rest/services/SUPERVISOR_DIST/FeatureServer/0/query",
+        "publisher": {
+          "name": "Marin County GIS: Supervisor Districts",
+          "url": "https://services6.arcgis.com/T8eS7sop5hLmgRRH/arcgis/rest/services/SUPERVISOR_DIST/FeatureServer/0"
+        },
         "dataType": "representatives",
         "category": "Board of Supervisors",
         "sourceType": "api",
@@ -132,6 +140,10 @@
       },
       {
         "url": "https://www.marincounty.gov/departments/elections/measure-information",
+        "publisher": {
+          "name": "Marin County Elections Department",
+          "url": "https://www.marincounty.gov/departments/elections/measure-information"
+        },
         "dataType": "propositions",
         "category": "Ballot Measures",
         "contentGoal": "Marin County ballot measures from the Elections Department's measure information page.",
@@ -142,6 +154,10 @@
       },
       {
         "url": "https://netfile.com/connect2/api/public/?aid=cmar",
+        "publisher": {
+          "name": "Marin County Elections Department (NetFile)",
+          "url": "https://public.netfile.com/pub2/?aid=cmar"
+        },
         "dataType": "campaign_finance",
         "category": "Campaign Disclosure",
         "contentGoal": "Marin County campaign finance disclosure filings — committees, contributions and expenditures.",
