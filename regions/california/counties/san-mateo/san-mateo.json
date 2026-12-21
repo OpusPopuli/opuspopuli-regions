@@ -1,64 +1,301 @@
 {
   "name": "california-san-mateo",
   "displayName": "San Mateo County",
-  "description": "San Mateo County civic data from official county government websites",
-  "version": "0.3.0",
+  "description": "San Mateo County civic data from the Clerk of the Board's Legistar, the county website and the Registrar of Voters",
+  "version": "0.4.0",
   "config": {
     "regionId": "california-san-mateo",
     "regionName": "San Mateo County",
     "parentRegionId": "california",
     "fipsCode": "06081",
-    "description": "San Mateo County civic data from official county government websites",
+    "description": "San Mateo County civic data from the Clerk of the Board's Legistar, the county website and the Registrar of Voters",
     "timezone": "America/Los_Angeles",
     "stateCode": "CA",
     "dataSources": [
       {
-        "url": "https://sanmateocounty.legistar.com/Calendar.aspx",
+        "url": "https://webapi.legistar.com/v1/sanmateocounty/events",
+        "publisher": {
+          "name": "San Mateo County Board of Supervisors (Legistar)",
+          "url": "https://sanmateocounty.legistar.com/Calendar.aspx"
+        },
         "dataType": "meetings",
         "category": "Board of Supervisors",
-        "contentGoal": "Extract scheduled and past San Mateo County Board of Supervisors meetings — meeting date, time, location, agenda PDF link, and minutes link when available. Each item should yield one Meeting record with externalId (date + body slug), title, body ('San Mateo County Board of Supervisors'), scheduledAt (combined date + time), location, agendaUrl, minutesUrl.",
+        "sourceType": "api",
+        "contentGoal": "San Mateo County Board of Supervisors meetings from the Clerk of the Board's Legistar Web API: date, time, location and agenda. The county's Board page links Legistar as its calendar of agendas and videos.",
         "hints": [
-          "San Mateo County Board of Supervisors publishes meeting agendas at this URL",
-          "Use these EXACT field names: externalId, title, body, scheduledAt, location, agendaUrl, minutesUrl",
-          "Past meetings and upcoming meetings may live on the same page or on tabbed/paginated sections — capture both when present"
-        ]
+          "One Legistar body: 138 'BOARD OF SUPERVISORS'. The others (Planning Commission, Parks Commission, County Executive) are not the Board.",
+          "History starts in February 2009. Upcoming meetings appear once the Clerk posts them; on 2026-12-20 the latest was 2026-12-08, while the county website already listed January 2027 dates.",
+          "Minutes links are not mapped: the meeting record has no minutes-link field (opuspopuli#814)."
+        ],
+        "api": {
+          "resultsPath": "$",
+          "queryParams": {
+            "$filter": "EventBodyId eq 138",
+            "$orderby": "EventDate desc"
+          },
+          "pagination": {
+            "type": "offset",
+            "pageParam": "$skip",
+            "limitParam": "$top",
+            "limit": 100,
+            "maxPages": 20
+          },
+          "fieldMappings": {
+            "EventLocation": "location",
+            "EventAgendaFile": "agendaUrl"
+          },
+          "compositeFields": {
+            "body": "San Mateo County Board of Supervisors",
+            "externalId": "california-san-mateo-legistar-{EventId}",
+            "title": "{EventBodyName} — {EventDate:date}",
+            "scheduledAt": {
+              "template": "{EventDate:date} {EventTime}",
+              "timezone": "America/Los_Angeles"
+            }
+          }
+        }
       },
       {
         "url": "https://www.smcgov.org/bos",
+        "publisher": {
+          "name": "San Mateo County Board of Supervisors",
+          "url": "https://www.smcgov.org/bos"
+        },
         "dataType": "representatives",
         "category": "Board of Supervisors",
-        "contentGoal": "Extract San Mateo County Board of Supervisors members — name, district number, party affiliation if listed, photo URL, contact info (phone, email, district office address), and profile page link. Construct externalId as 'california-san-mateo-supervisor-{district}' using the district number.",
+        "sourceType": "html_scrape",
+        "contentGoal": "San Mateo County Board of Supervisors — one member per supervisorial district, from the Board of Supervisors page, which carries a card per supervisor (district, name, photo and a link to the district's page). The biography comes from each district's own pages.",
         "hints": [
-          "externalId: construct as 'california-san-mateo-supervisor-{district}' using the district number",
-          "The page is a listing page for the Board of Supervisors, indicated by the active link 'Board of Supervisors' in the utility menu.",
-          "Representative data is likely contained within a main content region, possibly using a grid or list layout with specific class names like 'region--administrative__page_top' or similar content wrappers.",
-          "Photo URLs are likely relative paths (e.g., '/images/...') requiring absolutization to the base URL 'https://www.smcgov.org'.",
-          "District and party information may be present in text elements within the representative cards or list items."
-        ]
+          "Each card is a '.flex-item' in '.flex-container': the photo links the district page, then '.bos_titlebox' holds 'District N' (a#distname) and the name in its second paragraph. A third paragraph names the board office (President, Vice President) when there is one.",
+          "Photo and district links are root-relative; url_resolve makes them absolute.",
+          "No email or phone on the cards. Legistar's office records carry each member's email but no district, so they cannot be matched to a seat.",
+          "Legistar's office records already list Juslyn C. Manalo from 2026-12-01 and end David J. Canepa on 2026-12-15, ahead of the event: Canepa voted at the 2026-12-08 meeting and Manalo is reported to take office on 2027-01-05. This page and the county GIS still name Canepa, which is right until then. Re-check District 5 after 2027-01-05.",
+          "Biographies: each card links the district page ('/district-N', District 3 redirects to '/third-district'). It is the detail page. District 5's biography is on that page, in the 'A leader for all' column; Districts 1–4 link theirs from the district's own menu ('nav.sub-nav'), as 'Biography' (1 and 4), 'About Us' (2) or 'About the Supervisor' (3). detailFields reads both: bio where it is on the page, bioPageUrl where it is linked. secondaryDetail follows bioPageUrl and only fills a bio the district page lacked.",
+          "The biography pages use two layouts: the Drupal body ('div.field--name-body', Districts 1 and 4) or page-builder text ('div.field--name-field-enhanced-body div.ck-content', Districts 2 and 3). The first match is read: District 2's 'About Us' continues with staff biographies, and District 3's second block is a short follow-on paragraph.",
+          "District 5's 'A leader for all' column is the sitting supervisor's own page section; when the seat changes on 2027-01-05 the page will change with it, and a miss leaves the bio to be generated rather than reading anything else.",
+          "Bio links are root-relative; the pipeline resolves them against the district page (opuspopuli#1622). District 2's bio ends 'Contact Noelia: <email>', removed by the state's bioTrimPatterns."
+        ],
+        "staticManifest": {
+          "containerSelector": ".flex-container",
+          "itemSelector": ".flex-item:has(.bos_titlebox)",
+          "fieldMappings": [
+            {
+              "fieldName": "name",
+              "selector": ".bos_titlebox p:nth-of-type(2)",
+              "extractionMethod": "text",
+              "transform": {
+                "type": "name_format",
+                "params": {}
+              },
+              "required": true
+            },
+            {
+              "fieldName": "chamber",
+              "selector": "",
+              "extractionMethod": "constant",
+              "defaultValue": "Board of Supervisors",
+              "required": true
+            },
+            {
+              "fieldName": "district",
+              "selector": "a#distname",
+              "extractionMethod": "regex",
+              "regexPattern": "District\\s+(\\d+)",
+              "regexGroup": 1,
+              "required": true
+            },
+            {
+              "fieldName": "externalId",
+              "selector": "",
+              "extractionMethod": "composite",
+              "template": "california-san-mateo-supervisor-{district}",
+              "required": true
+            },
+            {
+              "fieldName": "photoUrl",
+              "selector": "img",
+              "extractionMethod": "attribute",
+              "attribute": "src",
+              "transform": {
+                "type": "url_resolve"
+              },
+              "required": false
+            },
+            {
+              "fieldName": "contactInfo.website",
+              "selector": "a#distname",
+              "extractionMethod": "attribute",
+              "attribute": "href",
+              "transform": {
+                "type": "url_resolve"
+              },
+              "required": false
+            }
+          ]
+        },
+        "detailFields": {
+          "bio": "smc-two-column[header=\"A leader for all\"] div.ck-content",
+          "bioPageUrl": "nav.sub-nav a:contains(\"Biography\"), nav.sub-nav a:contains(\"About the Supervisor\"), nav.sub-nav a:contains(\"About Us\")|attr:href"
+        },
+        "secondaryDetail": {
+          "urlFrom": "bioPageUrl",
+          "fields": {
+            "bio": "div.field--name-body, div.field--name-field-enhanced-body div.ck-content"
+          }
+        }
       },
       {
-        "url": "https://smcacre.gov/elections",
+        "url": "https://smcacre.gov/elections/current-election",
+        "publisher": {
+          "name": "San Mateo County Registration & Elections Division",
+          "url": "https://smcacre.gov/elections/current-election"
+        },
         "dataType": "propositions",
         "category": "Ballot Measures",
-        "contentGoal": "Extract current and past ballot measures for San Mateo County — measure identifier (letter/number), full title, election date, sponsoring jurisdiction, measure type (bond, tax, initiative, ordinance, charter amendment, etc.), summary description, and official outcome (passed/failed) where available.",
+        "sourceType": "html_scrape",
+        "contentGoal": "San Mateo County ballot measures for the current election: each county, regional, school district and city measure on the Registrar's election page, with its County Counsel impartial analysis as the document the pipeline reads into fullText.",
         "hints": [
-          "San Mateo County Registrar of Voters publishes ballot measures at this URL",
-          "Extract current and past ballot measures — measure letter/number, title, election date, jurisdiction (county, city, district), measure type (bond, tax, initiative, etc.), short description, and outcome when available",
-          "Use these EXACT field names: externalId, title, electionDate, jurisdiction, measureType, description, outcome"
-        ]
+          "'current-election' redirects to the election's own page (on 2026-12-20, '/elections/november-3-2026-statewide-general-election'). The election's name is the page title, in '#block-outline-frontend-page-title outline-heading span', which sits above <main>; containerSelector 'body' keeps it in scope for electionDate.",
+          "Each measure is an 'smc-accordion-panel' whose 'h5[slot=heading]' reads 'Measure L – San Mateo County Charter Amendment Measure – Extreme Weather Events'. The regional transit measure has no letter ('Regional Transit Measure – …'), so the measure code comes from the analysis file name ('52-ENG-ML-…', '52-ENG-M206-…'), not the heading. One heading has two spaces ('Measure  G'); whitespace is collapsed.",
+          "Statewide measures link out to the Secretary of State and have no panel, so they cannot match.",
+          "Document links go through '/archival-document?document=<url-encoded PDF URL>&title=…', which serves an HTML viewer, not the PDF. detailUrl is rebuilt from the 'document' parameter in three steps, since a transform makes one replacement: drop the scheme, decode '%2F' to '/', then decode '%25' to '%'. The last matters for file names with spaces, which are encoded twice (Measure J: 'Extension-to-Call%2520Special%2520Election.pdf' becomes '%20').",
+          "The impartial analyses are scanned (no text layer), one or two pages each; their text comes from OCR.",
+          "status MUST be exactly one of: pending, passed, failed, withdrawn. 'pending' is the constant: this page lists what is on the ballot, and results are published elsewhere."
+        ],
+        "staticManifest": {
+          "containerSelector": "body",
+          "itemSelector": "smc-accordion-panel:has(a[title*=\"Impartial Analysis\"])",
+          "fieldMappings": [
+            {
+              "fieldName": "electionDate",
+              "selector": "#block-outline-frontend-page-title outline-heading span",
+              "extractionMethod": "text",
+              "scope": "container",
+              "transform": {
+                "type": "date_parse"
+              },
+              "required": true
+            },
+            {
+              "fieldName": "analysisPath",
+              "selector": "a[title*=\"Impartial Analysis\"]",
+              "extractionMethod": "attribute",
+              "attribute": "href",
+              "transform": {
+                "type": "regex_replace",
+                "params": {
+                  "pattern": "^.*?document=https%3A%2F%2F([^&]*).*$",
+                  "replacement": "$1"
+                }
+              },
+              "required": true
+            },
+            {
+              "fieldName": "measureCode",
+              "selector": "",
+              "extractionMethod": "composite",
+              "template": "{analysisPath}",
+              "transform": {
+                "type": "regex_replace",
+                "params": {
+                  "pattern": "^.*-ENG-M([A-Z0-9]+)-ImpartialAnalysis.*$",
+                  "replacement": "$1"
+                }
+              },
+              "required": true
+            },
+            {
+              "fieldName": "pdfUrl",
+              "selector": "",
+              "extractionMethod": "composite",
+              "template": "https://{analysisPath}",
+              "transform": {
+                "type": "regex_replace",
+                "params": {
+                  "pattern": "%2F",
+                  "replacement": "/"
+                }
+              },
+              "required": true
+            },
+            {
+              "fieldName": "detailUrl",
+              "selector": "",
+              "extractionMethod": "composite",
+              "template": "{pdfUrl}",
+              "transform": {
+                "type": "regex_replace",
+                "params": {
+                  "pattern": "%25",
+                  "replacement": "%"
+                }
+              },
+              "required": true
+            },
+            {
+              "fieldName": "title",
+              "selector": "h5[slot=\"heading\"]",
+              "extractionMethod": "text",
+              "transform": {
+                "type": "regex_replace",
+                "params": {
+                  "pattern": "\\s+",
+                  "replacement": " "
+                }
+              },
+              "required": true
+            },
+            {
+              "fieldName": "externalId",
+              "selector": "",
+              "extractionMethod": "composite",
+              "template": "california-san-mateo-{electionDate:date}-measure-{measureCode:lower}",
+              "required": true
+            },
+            {
+              "fieldName": "status",
+              "selector": "",
+              "extractionMethod": "constant",
+              "defaultValue": "pending",
+              "required": false
+            }
+          ]
+        }
       },
       {
-        "url": "https://smcacre.gov/elections/campaign-finance-information",
+        "url": "https://netfile.com/connect2/api/public/?aid=MAT",
+        "publisher": {
+          "name": "San Mateo County Registration & Elections Division (NetFile)",
+          "url": "https://public.netfile.com/pub2/?aid=MAT"
+        },
         "dataType": "campaign_finance",
         "category": "Campaign Disclosure",
-        "contentGoal": "Extract campaign finance disclosure filings for San Mateo County — committee name, filer type (candidate/measure committee), election, total contributions received, total expenditures made, and top contributors with amounts.",
+        "contentGoal": "San Mateo County campaign finance disclosure filings — committees, contributions and expenditures.",
         "hints": [
-          "San Mateo County campaign finance disclosure portal",
-          "Extract campaign finance filings — committee name, candidate or measure supported/opposed, filing date, total contributions, total expenditures, top contributors (name, amount), and reporting period",
-          "Use these EXACT field names: committeeId, committeeName, candidateOrMeasure, filingDate, totalContributions, totalExpenditures, reportingPeriod",
-          "NOTE: UNCERTAIN — San Mateo uses its own system (shapethefuture.org / smcacre.gov); no NetFile AID confirmed."
-        ]
+          "San Mateo files campaign statements on NetFile (agency MAT); the Registrar's campaign finance page links its public portal."
+        ],
+        "unavailable": {
+          "reason": "browser-check",
+          "checkedOn": "2026-12-20"
+        }
       }
-    ]
+    ],
+    "boundarySources": {
+      "ocdIdPrefix": "ocd-division/country:us/state:ca/county:san_mateo",
+      "geoportalLayers": [
+        {
+          "url": "https://services.arcgis.com/yq3FgOI44hYHAFVZ/arcgis/rest/services/Supervisor_Districts_Land_Boundaries/FeatureServer/0",
+          "outFields": "District,Supervisor",
+          "jurisdictionType": "COUNTY_SUPERVISOR_DISTRICT",
+          "level": "COUNTY",
+          "nameField": "District",
+          "districtField": "District",
+          "fipsField": "District",
+          "fipsPrefix": "sup-06081-",
+          "ocdIdSegment": "/supervisorial_district:${district}",
+          "nameTemplate": "San Mateo County Supervisorial District ${district}"
+        }
+      ]
+    }
   }
 }
