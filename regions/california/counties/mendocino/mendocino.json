@@ -2,7 +2,7 @@
   "name": "california-mendocino",
   "displayName": "Mendocino County",
   "description": "Mendocino County civic data from official county government websites",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "config": {
     "regionId": "california-mendocino",
     "regionName": "Mendocino County",

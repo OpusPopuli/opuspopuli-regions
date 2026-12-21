@@ -2,7 +2,7 @@
   "name": "california-sonoma",
   "displayName": "Sonoma County",
   "description": "Sonoma County civic data from official county government websites",
-  "version": "0.12.0",
+  "version": "0.13.0",
   "config": {
     "regionId": "california-sonoma",
     "regionName": "Sonoma County",

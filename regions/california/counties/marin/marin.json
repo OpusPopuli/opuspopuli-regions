@@ -2,7 +2,7 @@
   "name": "california-marin",
   "displayName": "Marin County",
   "description": "Marin County civic data from official county government websites",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "config": {
     "regionId": "california-marin",
     "regionName": "Marin County",

@@ -2,7 +2,7 @@
   "name": "california",
   "displayName": "California",
   "description": "California civic and campaign finance data from official state government websites",
-  "version": "1.14.1",
+  "version": "1.15.0",
   "config": {
     "regionId": "california",
     "regionName": "California",
