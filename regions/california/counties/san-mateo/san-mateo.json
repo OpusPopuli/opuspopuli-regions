@@ -70,7 +70,7 @@
           "Photo and district links are root-relative; url_resolve makes them absolute.",
           "No email or phone on the cards. Legistar's office records carry each member's email but no district, so they cannot be matched to a seat.",
           "Legistar's office records already list Juslyn C. Manalo from 2026-12-01 and end David J. Canepa on 2026-12-15, ahead of the event: Canepa voted at the 2026-12-08 meeting and Manalo is reported to take office on 2027-01-05. This page and the county GIS still name Canepa, which is right until then. Re-check District 5 after 2027-01-05.",
-          "The district pages keep their biography inside a web component's JSON attribute, which no selector can read; the representatives sync generates one."
+          "The district pages keep their biography inside a web component's JSON attribute, which no selector can read, and their contact details differ per page (District 5 lists staff emails, District 1 a shared inbox). detailFields is declared EMPTY on purpose: the pipeline treats contactInfo.website as the detail page when there is no detailUrl, and without declared fields an AI-derived plan read that JSON into the bio (UAT 2026-12-20, every bio was markup). An empty plan with no secondaryDetail fetches no detail page (opuspopuli fix/empty-detail-plan-1601), so the representatives sync generates the bio."
         ],
         "staticManifest": {
           "containerSelector": ".flex-container",
@@ -129,7 +129,8 @@
               "required": false
             }
           ]
-        }
+        },
+        "detailFields": {}
       },
       {
         "url": "https://smcacre.gov/elections/current-election",
