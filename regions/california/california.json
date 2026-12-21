@@ -2,7 +2,7 @@
   "name": "california",
   "displayName": "California",
   "description": "California civic and campaign finance data from official state government websites",
-  "version": "1.14.0",
+  "version": "1.14.1",
   "config": {
     "regionId": "california",
     "regionName": "California",
@@ -2063,7 +2063,8 @@
       "^Senate President Pro Tempore Emeritus Senator\\s+",
       "\\s*(?:Read Bio|Read More|Learn More(?:\\s+About\\s+[\\w’'.-]+)?)\\s*$",
       "^Subscribe to Supervisor [^.]{1,60}? Newsletter\\s+",
-      "^Representing [A-Z][A-Za-z ]{1,30} County[’']s \\d+(?:st|nd|rd|th) District\\s+"
+      "^Representing [A-Z][A-Za-z ]{1,30} County[’']s \\d+(?:st|nd|rd|th) District\\s+",
+      "\\s*Contact [A-Z][\\w'-]*:\\s*\\S+@\\S+\\s*$"
     ]
   }
 }

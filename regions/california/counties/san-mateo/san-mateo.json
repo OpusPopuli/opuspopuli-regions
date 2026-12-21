@@ -64,13 +64,16 @@
         "dataType": "representatives",
         "category": "Board of Supervisors",
         "sourceType": "html_scrape",
-        "contentGoal": "San Mateo County Board of Supervisors — one member per supervisorial district, from the Board of Supervisors page, which carries a card per supervisor (district, name, photo and a link to the district's page).",
+        "contentGoal": "San Mateo County Board of Supervisors — one member per supervisorial district, from the Board of Supervisors page, which carries a card per supervisor (district, name, photo and a link to the district's page). The biography comes from each district's own pages.",
         "hints": [
           "Each card is a '.flex-item' in '.flex-container': the photo links the district page, then '.bos_titlebox' holds 'District N' (a#distname) and the name in its second paragraph. A third paragraph names the board office (President, Vice President) when there is one.",
           "Photo and district links are root-relative; url_resolve makes them absolute.",
           "No email or phone on the cards. Legistar's office records carry each member's email but no district, so they cannot be matched to a seat.",
           "Legistar's office records already list Juslyn C. Manalo from 2026-12-01 and end David J. Canepa on 2026-12-15, ahead of the event: Canepa voted at the 2026-12-08 meeting and Manalo is reported to take office on 2027-01-05. This page and the county GIS still name Canepa, which is right until then. Re-check District 5 after 2027-01-05.",
-          "The district pages keep their biography inside a web component's JSON attribute, which no selector can read, and their contact details differ per page (District 5 lists staff emails, District 1 a shared inbox). detailFields is declared EMPTY on purpose: the pipeline treats contactInfo.website as the detail page when there is no detailUrl, and without declared fields an AI-derived plan read that JSON into the bio (UAT 2026-12-20, every bio was markup). An empty plan with no secondaryDetail fetches no detail page (opuspopuli fix/empty-detail-plan-1601), so the representatives sync generates the bio."
+          "Biographies: each card links the district page ('/district-N', District 3 redirects to '/third-district'). It is the detail page. District 5's biography is on that page, in the 'A leader for all' column; Districts 1–4 link theirs from the district's own menu ('nav.sub-nav'), as 'Biography' (1 and 4), 'About Us' (2) or 'About the Supervisor' (3). detailFields reads both: bio where it is on the page, bioPageUrl where it is linked. secondaryDetail follows bioPageUrl and only fills a bio the district page lacked.",
+          "The biography pages use two layouts: the Drupal body ('div.field--name-body', Districts 1 and 4) or page-builder text ('div.field--name-field-enhanced-body div.ck-content', Districts 2 and 3). The first match is read: District 2's 'About Us' continues with staff biographies, and District 3's second block is a short follow-on paragraph.",
+          "District 5's 'A leader for all' column is the sitting supervisor's own page section; when the seat changes on 2027-01-05 the page will change with it, and a miss leaves the bio to be generated rather than reading anything else.",
+          "Bio links are root-relative; the pipeline resolves them against the district page (opuspopuli fix/empty-detail-plan-1601). District 2's bio ends 'Contact Noelia: <email>', removed by the state's bioTrimPatterns."
         ],
         "staticManifest": {
           "containerSelector": ".flex-container",
@@ -130,7 +133,16 @@
             }
           ]
         },
-        "detailFields": {}
+        "detailFields": {
+          "bio": "smc-two-column[header=\"A leader for all\"] div.ck-content",
+          "bioPageUrl": "nav.sub-nav a:contains(\"Biography\"), nav.sub-nav a:contains(\"About the Supervisor\"), nav.sub-nav a:contains(\"About Us\")|attr:href"
+        },
+        "secondaryDetail": {
+          "urlFrom": "bioPageUrl",
+          "fields": {
+            "bio": "div.field--name-body, div.field--name-field-enhanced-body div.ck-content"
+          }
+        }
       },
       {
         "url": "https://smcacre.gov/elections/current-election",
