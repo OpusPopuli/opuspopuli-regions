@@ -90,7 +90,19 @@
             "district": "{attributes.sup_dist}",
             "contactInfo.website": "{attributes.district_info_url}"
           }
-        }
+        },
+        "gaps": [
+          {
+            "field": "photos",
+            "reason": "browser-check",
+            "checkedOn": "2026-12-21"
+          },
+          {
+            "field": "bio",
+            "reason": "browser-check",
+            "checkedOn": "2026-12-21"
+          }
+        ]
       },
       {
         "url": "https://www.napacounty.gov/396/Elections",

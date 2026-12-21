@@ -136,7 +136,34 @@
             "name": "{attributes.Supervisor}",
             "district": "{attributes.District}"
           }
-        }
+        },
+        "gaps": [
+          {
+            "field": "photos",
+            "reason": "browser-check",
+            "checkedOn": "2026-12-21"
+          },
+          {
+            "field": "email",
+            "reason": "browser-check",
+            "checkedOn": "2026-12-21"
+          },
+          {
+            "field": "phone",
+            "reason": "browser-check",
+            "checkedOn": "2026-12-21"
+          },
+          {
+            "field": "website",
+            "reason": "browser-check",
+            "checkedOn": "2026-12-21"
+          },
+          {
+            "field": "bio",
+            "reason": "browser-check",
+            "checkedOn": "2026-12-21"
+          }
+        ]
       },
       {
         "url": "https://www.marincounty.gov/departments/elections/measure-information",

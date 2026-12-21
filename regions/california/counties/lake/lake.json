@@ -169,6 +169,11 @@
             "field": "districtBoundaries",
             "reason": "not-found",
             "checkedOn": "2026-12-17"
+          },
+          {
+            "field": "bio",
+            "reason": "not-found",
+            "checkedOn": "2026-12-21"
           }
         ]
       },

@@ -104,6 +104,11 @@
             "field": "website",
             "reason": "browser-check",
             "checkedOn": "2026-12-19"
+          },
+          {
+            "field": "bio",
+            "reason": "browser-check",
+            "checkedOn": "2026-12-21"
           }
         ]
       },
