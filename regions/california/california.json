@@ -2087,7 +2087,11 @@
       "\\s*Contact [A-Z][\\w'-]*:\\s*\\S+@\\S+\\s*$",
       "^English Spanish Chinese\\s+",
       "^Download Senator [^.]{1,40}? official portrait\\s+",
-      "Select A Category:(?:\\s+Select A Category)?.*?(?=\\bSenator\\b)"
+      "Select A Category:(?:\\s+Select A Category)?.*?(?=\\bSenator\\b)",
+      "^Download a high resolution photo\\s*\\.\\s*",
+      "^\\(\\s*Download\\s*\\|\\s*[\\d.]+\\s*[KM]B\\s*\\)\\s*",
+      "^.{0,80}?\\bAssemblymember, District \\d+\\s+",
+      "^(?:\\S+ \\((?:Chinese|Spanish|Vietnamese|Tagalog|Korean|Punjabi|Hindi|Arabic)\\)\\s*)+"
     ]
   }
 }
