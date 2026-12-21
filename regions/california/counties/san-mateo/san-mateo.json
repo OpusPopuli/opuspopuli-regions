@@ -73,7 +73,7 @@
           "Biographies: each card links the district page ('/district-N', District 3 redirects to '/third-district'). It is the detail page. District 5's biography is on that page, in the 'A leader for all' column; Districts 1–4 link theirs from the district's own menu ('nav.sub-nav'), as 'Biography' (1 and 4), 'About Us' (2) or 'About the Supervisor' (3). detailFields reads both: bio where it is on the page, bioPageUrl where it is linked. secondaryDetail follows bioPageUrl and only fills a bio the district page lacked.",
           "The biography pages use two layouts: the Drupal body ('div.field--name-body', Districts 1 and 4) or page-builder text ('div.field--name-field-enhanced-body div.ck-content', Districts 2 and 3). The first match is read: District 2's 'About Us' continues with staff biographies, and District 3's second block is a short follow-on paragraph.",
           "District 5's 'A leader for all' column is the sitting supervisor's own page section; when the seat changes on 2027-01-05 the page will change with it, and a miss leaves the bio to be generated rather than reading anything else.",
-          "Bio links are root-relative; the pipeline resolves them against the district page (opuspopuli fix/empty-detail-plan-1601). District 2's bio ends 'Contact Noelia: <email>', removed by the state's bioTrimPatterns."
+          "Bio links are root-relative; the pipeline resolves them against the district page (opuspopuli#1622). District 2's bio ends 'Contact Noelia: <email>', removed by the state's bioTrimPatterns."
         ],
         "staticManifest": {
           "containerSelector": ".flex-container",
