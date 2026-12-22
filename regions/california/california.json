@@ -2085,7 +2085,7 @@
       "^Subscribe to Supervisor [^.]{1,60}? Newsletter\\s+",
       "^Representing [A-Z][A-Za-z ]{1,30} County[’']s \\d+(?:st|nd|rd|th) District\\s+",
       "\\s*Contact [A-Z][\\w'-]*:\\s*\\S+@\\S+\\s*$",
-      "^English Spanish Chinese\\s+",
+      "^(?:• )?English (?:• )?Spanish (?:• )?Chinese\\s+",
       "^Ver en Español\\s+",
       "^Download Senator [^.]{1,40}? official portrait\\s+",
       "Select A Category:(?:\\s+Select A Category)?.*?(?=\\bSenator\\b)",
