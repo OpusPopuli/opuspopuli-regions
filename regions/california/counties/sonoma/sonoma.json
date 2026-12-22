@@ -2,7 +2,7 @@
   "name": "california-sonoma",
   "displayName": "Sonoma County",
   "description": "Sonoma County civic data from official county government websites",
-  "version": "0.12.0",
+  "version": "0.13.0",
   "config": {
     "regionId": "california-sonoma",
     "regionName": "Sonoma County",
@@ -143,7 +143,7 @@
               "required": false
             },
             {
-              "fieldName": "website",
+              "fieldName": "contactInfo.website",
               "selector": "h3 a",
               "extractionMethod": "attribute",
               "attribute": "href",
@@ -158,8 +158,18 @@
           ]
         },
         "hints": [
-          "externalId: construct externalId as 'california-sonoma-supervisor-{district}' using the district number"
-        ]
+          "externalId: construct externalId as 'california-sonoma-supervisor-{district}' using the district number",
+          "BIO: each supervisor's district page links a biography page ('Biography' or 'Biography of <name>'); the bio is that page's #content .body-copy. Districts 3 and 4 linked none on 2026-12-21, so those two supervisors have no bio (opuspopuli#1617)."
+        ],
+        "detailFields": {
+          "bioPageUrl": "a:contains(\"Biography\")|attr:href"
+        },
+        "secondaryDetail": {
+          "urlFrom": "bioPageUrl",
+          "fields": {
+            "bio": "#content .body-copy"
+          }
+        }
       },
       {
         "url": "https://sonomacounty.gov/administrative-support-and-fiscal-services/registrar-of-voters/elections",

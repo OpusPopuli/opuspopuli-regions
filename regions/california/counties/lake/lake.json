@@ -2,7 +2,7 @@
   "name": "california-lake",
   "displayName": "Lake County",
   "description": "Lake County civic data from official county government websites",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "config": {
     "regionId": "california-lake",
     "regionName": "Lake County",
@@ -169,6 +169,11 @@
             "field": "districtBoundaries",
             "reason": "not-found",
             "checkedOn": "2026-12-17"
+          },
+          {
+            "field": "bio",
+            "reason": "not-found",
+            "checkedOn": "2026-12-21"
           }
         ]
       },

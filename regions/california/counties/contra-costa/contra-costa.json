@@ -2,7 +2,7 @@
   "name": "california-contra-costa",
   "displayName": "Contra Costa County",
   "description": "Contra Costa County civic data from official county government websites",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "config": {
     "regionId": "california-contra-costa",
     "regionName": "Contra Costa County",
@@ -104,6 +104,11 @@
             "field": "website",
             "reason": "browser-check",
             "checkedOn": "2026-12-19"
+          },
+          {
+            "field": "bio",
+            "reason": "browser-check",
+            "checkedOn": "2026-12-21"
           }
         ]
       },
