@@ -2,7 +2,7 @@
   "name": "california",
   "displayName": "California",
   "description": "California civic and campaign finance data from official state government websites",
-  "version": "1.15.0",
+  "version": "1.15.1",
   "config": {
     "regionId": "california",
     "regionName": "California",
@@ -2086,6 +2086,7 @@
       "^Representing [A-Z][A-Za-z ]{1,30} County[’']s \\d+(?:st|nd|rd|th) District\\s+",
       "\\s*Contact [A-Z][\\w'-]*:\\s*\\S+@\\S+\\s*$",
       "^English Spanish Chinese\\s+",
+      "^Ver en Español\\s+",
       "^Download Senator [^.]{1,40}? official portrait\\s+",
       "Select A Category:(?:\\s+Select A Category)?.*?(?=\\bSenator\\b)",
       "^Download a high resolution photo\\s*\\.\\s*",
