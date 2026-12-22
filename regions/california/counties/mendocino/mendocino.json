@@ -2,7 +2,7 @@
   "name": "california-mendocino",
   "displayName": "Mendocino County",
   "description": "Mendocino County civic data from official county government websites",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "config": {
     "regionId": "california-mendocino",
     "regionName": "Mendocino County",
@@ -74,7 +74,14 @@
             "photoUrl": "{attributes.bos_photo}",
             "contactInfo.email": "{attributes.bos_email}"
           }
-        }
+        },
+        "gaps": [
+          {
+            "field": "bio",
+            "reason": "browser-check",
+            "checkedOn": "2026-12-21"
+          }
+        ]
       },
       {
         "url": "https://www.mendocinocounty.gov/government/assessor-county-clerk-recorder-elections/vitals-fees/measures-on-the-ballot",

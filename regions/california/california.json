@@ -2,7 +2,7 @@
   "name": "california",
   "displayName": "California",
   "description": "California civic and campaign finance data from official state government websites",
-  "version": "1.14.1",
+  "version": "1.15.0",
   "config": {
     "regionId": "california",
     "regionName": "California",
@@ -937,7 +937,14 @@
               "required": false
             }
           ]
-        }
+        },
+        "gaps": [
+          {
+            "field": "electionDate",
+            "reason": "no-dates",
+            "checkedOn": "2026-12-21"
+          }
+        ]
       },
       {
         "url": "https://www.assembly.ca.gov/schedules-publications/daily-file",
@@ -1011,7 +1018,14 @@
           "fields": {
             "bio": "article .node__content .field--name-body"
           }
-        }
+        },
+        "gaps": [
+          {
+            "field": "bio",
+            "reason": "browser-check",
+            "checkedOn": "2026-12-21"
+          }
+        ]
       },
       {
         "url": "https://www.senate.ca.gov/senators",
@@ -1024,7 +1038,7 @@
         "contentGoal": "Extract Senators with name, district number, party affiliation, photo, and Capitol/district office contact information",
         "category": "Senate",
         "hints": [
-          "BIO: do NOT extract a 'bio' field for senators. Per-senator detail sites (sr/sd{NN}.senate.ca.gov) use different Drupal themes and produce junk; the downstream BioGenerator fills bios for senators that arrive without one. The staticManifest below deliberately omits any bio mapping."
+          "BIO: each senator's own site (sdNN/srNN.senate.ca.gov) links a biography page: /biography, /about/biography, or a 'Biography' link to a page of its own (sr01: /about-megan-dahle). The bio is read there (secondaryDetail), from the body field directly in the page's content region, which differs by theme: .layout__region--content (Democratic caucus), .node--content (Republican caucus), .node__content (the classic Drupal theme, e.g. sd13). The site home pages hold no bio: their first body field is a tagline or a services menu. Checked on 2026-12-21 across all 40 senators (opuspopuli#1617)."
         ],
         "staticManifest": {
           "containerSelector": ".page-members__listing",
@@ -1117,9 +1131,15 @@
           ]
         },
         "detailFields": {
-          "bio": "aside .field--name-body",
+          "bioPageUrl": "a[href$=\"/biography\"], a:contains(\"Biography\")|attr:href",
           "contactInfo.website": "link[rel=canonical]|attr:href",
           "contactInfo.email": "a[href^=mailto]"
+        },
+        "secondaryDetail": {
+          "urlFrom": "bioPageUrl",
+          "fields": {
+            "bio": ".layout__region--content > .field--name-body, .node--content > .field--name-body, .node__content > .field--name-body"
+          }
         }
       },
       {
@@ -2064,7 +2084,14 @@
       "\\s*(?:Read Bio|Read More|Learn More(?:\\s+About\\s+[\\w’'.-]+)?)\\s*$",
       "^Subscribe to Supervisor [^.]{1,60}? Newsletter\\s+",
       "^Representing [A-Z][A-Za-z ]{1,30} County[’']s \\d+(?:st|nd|rd|th) District\\s+",
-      "\\s*Contact [A-Z][\\w'-]*:\\s*\\S+@\\S+\\s*$"
+      "\\s*Contact [A-Z][\\w'-]*:\\s*\\S+@\\S+\\s*$",
+      "^English Spanish Chinese\\s+",
+      "^Download Senator [^.]{1,40}? official portrait\\s+",
+      "Select A Category:(?:\\s+Select A Category)?.*?(?=\\bSenator\\b)",
+      "^Download a high resolution photo\\s*\\.\\s*",
+      "^\\(\\s*Download\\s*\\|\\s*[\\d.]+\\s*[KM]B\\s*\\)\\s*",
+      "^.{0,80}?\\bAssemblymember, District \\d+\\s+",
+      "^(?:\\S+ \\((?:Chinese|Spanish|Vietnamese|Tagalog|Korean|Punjabi|Hindi|Arabic)\\)\\s*)+"
     ]
   }
 }
