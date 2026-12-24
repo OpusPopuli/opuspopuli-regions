@@ -1,39 +1,162 @@
 {
   "name": "california-san-francisco",
   "displayName": "San Francisco County",
-  "description": "San Francisco civic data from official city and county government websites (consolidated city-county)",
-  "version": "0.3.0",
+  "description": "San Francisco civic data from the Board's SFGovTV archive and the City's district layer",
+  "version": "0.4.0",
   "config": {
     "regionId": "california-san-francisco",
     "regionName": "City and County of San Francisco",
     "parentRegionId": "california",
     "fipsCode": "06075",
-    "description": "San Francisco civic data from official city and county government websites (consolidated city-county)",
+    "description": "San Francisco civic data from the Board's SFGovTV archive and the City's district layer",
     "timezone": "America/Los_Angeles",
     "stateCode": "CA",
     "dataSources": [
       {
-        "url": "https://sfbos.org/meetings",
+        "url": "https://sanfrancisco.granicus.com/ViewPublisher.php?view_id=10",
+        "publisher": {
+          "name": "San Francisco Board of Supervisors (SFGovTV, Granicus)",
+          "url": "https://sanfrancisco.granicus.com/ViewPublisher.php?view_id=10"
+        },
         "dataType": "meetings",
         "category": "Board of Supervisors",
-        "contentGoal": "Extract scheduled and past San Francisco County Board of Supervisors meetings — meeting date, time, location, agenda PDF link, and minutes link when available. Each item should yield one Meeting record with externalId (date + body slug), title, body ('San Francisco County Board of Supervisors'), scheduledAt (combined date + time), location, agendaUrl, minutesUrl.",
+        "sourceType": "html_scrape",
+        "contentGoal": "San Francisco Board of Supervisors meetings, from SFGovTV's Granicus archive of the full Board (view 10): one row per recorded meeting since May 2012, with its date, agenda and video. sfbos.org and sf.gov refuse automated requests, and the Board's Legistar Web API answers every meetings query with an error. The archive lists meetings once they are recorded, so upcoming meetings are not included, and rows carry a date but no start time.",
         "hints": [
-          "San Francisco County Board of Supervisors publishes meeting agendas at this URL",
-          "Use these EXACT field names: externalId, title, body, scheduledAt, location, agendaUrl, minutesUrl",
-          "Past meetings and upcoming meetings may live on the same page or on tabbed/paginated sections — capture both when present"
-        ]
+          "View 10 is found from the Board's own Legistar meeting rows (sfgov.legistar.com), whose Video link redirects to MediaPlayer.php?view_id=10. Every row in it is a meeting of the full Board: regular, special, inaugural, recessed and joint meetings. Committees are archived in other views.",
+          "Legistar's Web API (/v1/sfgov/events) returns 400 ('Agenda Draft Status … is not setup in settings') for every query, a setting on the City's side; its matters endpoint works. The Board's Legistar page lists only the current month's meetings, and filtering it takes a form post.",
+          "Rows have no name cell; the meeting type is only in the group id each cell's headers attribute names, spelled inconsistently across years ('BOS-Board-of-Supervisors---Regular-Meeting', 'BOS-Full-Board-of-Supervisors'), so the title does not carry it.",
+          "The Date cell holds a hidden epoch timestamp before the printed 'MM/DD/YY'; the date is read from the printed form.",
+          "clip_id, read from the always-present 'Video Only' link, is unique per row and keys the externalId.",
+          "agendaUrl opens Granicus's generated HTML agenda. The 'Caption Notes' link is a transcript, not minutes, and is not mapped."
+        ],
+        "staticManifest": {
+          "containerSelector": "body",
+          "itemSelector": "table#archive tr:has(a[href*=\"ASX.php\"])",
+          "fieldMappings": [
+            {
+              "fieldName": "clipId",
+              "selector": "a[href*=\"ASX.php\"]",
+              "extractionMethod": "attribute",
+              "attribute": "href",
+              "transform": {
+                "type": "regex_replace",
+                "params": {
+                  "pattern": "^.*clip_id=(\\d+).*$",
+                  "replacement": "$1"
+                }
+              },
+              "required": true
+            },
+            {
+              "fieldName": "scheduledAt",
+              "selector": "td[headers^=\"Date\"]",
+              "extractionMethod": "text",
+              "transform": {
+                "type": "regex_replace",
+                "params": {
+                  "pattern": "^.*?(\\d{2})/(\\d{2})/(\\d{2})\\s*$",
+                  "replacement": "20$3-$1-$2"
+                }
+              },
+              "required": true
+            },
+            {
+              "fieldName": "body",
+              "selector": "",
+              "extractionMethod": "constant",
+              "defaultValue": "San Francisco Board of Supervisors",
+              "required": true
+            },
+            {
+              "fieldName": "externalId",
+              "selector": "",
+              "extractionMethod": "composite",
+              "template": "california-san-francisco-granicus-{clipId}",
+              "required": true
+            },
+            {
+              "fieldName": "title",
+              "selector": "",
+              "extractionMethod": "composite",
+              "template": "Board of Supervisors — {scheduledAt}",
+              "required": true
+            },
+            {
+              "fieldName": "agendaUrl",
+              "selector": "a[href*=\"AgendaViewer\"]",
+              "extractionMethod": "attribute",
+              "attribute": "href",
+              "transform": {
+                "type": "url_resolve"
+              },
+              "required": false
+            },
+            {
+              "fieldName": "videoUrl",
+              "selector": "",
+              "extractionMethod": "composite",
+              "template": "https://sanfrancisco.granicus.com/MediaPlayer.php?view_id=10&clip_id={clipId}",
+              "required": false
+            }
+          ]
+        }
       },
       {
-        "url": "https://sfbos.org/",
+        "url": "https://services.arcgis.com/Zs2aNLFN00jrS4gG/arcgis/rest/services/Current_Supervisor_Districts_from_DataSF_pulled_nightly_/FeatureServer/0/query",
+        "publisher": {
+          "name": "City and County of San Francisco GIS: Current Supervisor Districts",
+          "url": "https://services.arcgis.com/Zs2aNLFN00jrS4gG/arcgis/rest/services/Current_Supervisor_Districts_from_DataSF_pulled_nightly_/FeatureServer/0"
+        },
         "dataType": "representatives",
         "category": "Board of Supervisors",
-        "contentGoal": "Extract San Francisco County Board of Supervisors members — name, district number, party affiliation if listed, photo URL, contact info (phone, email, district office address), and profile page link. Construct externalId as 'california-san-francisco-supervisor-{district}' using the district number.",
+        "sourceType": "api",
+        "contentGoal": "San Francisco Board of Supervisors — one member per supervisorial district, from the City's current supervisor district layer, which names each district's supervisor. sfbos.org and sf.gov refuse automated requests.",
         "hints": [
-          "externalId: construct as 'california-san-francisco-supervisor-{district}' using the district number",
-          "The main content area containing representative data is wrapped in a div with id '__next' and a header section.",
-          "Representative cards likely use Tailwind utility classes such as 'flex', 'gap', and 'hover' for layout and interaction.",
-          "Photo URLs are relative paths starting with '/_next/static/media/' and require base URL absolutization.",
-          "Detail URLs are found in 'href' attributes of anchor tags within the representative card elements."
+          "The layer is published in the City's ArcGIS Online organisation and copies DataSF's 'Current Supervisor Districts' (cqbw-m5m3) nightly; sup_name is the district's supervisor and sup_dist (1–11) ties a member to the boundary layer below.",
+          "Its names are DataSF's: data_as_of was 2025-12-02 on 2026-12-24, and all eleven matched the Board on its 2026-12-08 agenda. Five terms end on 2027-01-08 (Legistar: Districts 2, 6, 8, 9 and 10), so check the names after the new Board is sworn in; a winner appears only once DataSF updates the dataset.",
+          "No photo, contact details or biography: the layer has none. The Board's Legistar page lists each member's email and sf.gov page, but without a district, so it cannot be matched to a seat; the sf.gov pages that carry the district refuse automated requests."
+        ],
+        "api": {
+          "resultsPath": "features",
+          "queryParams": {
+            "where": "1=1",
+            "outFields": "sup_dist,sup_name",
+            "returnGeometry": "false",
+            "f": "json"
+          },
+          "compositeFields": {
+            "externalId": "california-san-francisco-supervisor-{attributes.sup_dist}",
+            "name": "{attributes.sup_name}",
+            "district": "{attributes.sup_dist}"
+          }
+        },
+        "gaps": [
+          {
+            "field": "photos",
+            "reason": "browser-check",
+            "checkedOn": "2026-12-24"
+          },
+          {
+            "field": "email",
+            "reason": "browser-check",
+            "checkedOn": "2026-12-24"
+          },
+          {
+            "field": "phone",
+            "reason": "browser-check",
+            "checkedOn": "2026-12-24"
+          },
+          {
+            "field": "website",
+            "reason": "browser-check",
+            "checkedOn": "2026-12-24"
+          },
+          {
+            "field": "bio",
+            "reason": "browser-check",
+            "checkedOn": "2026-12-24"
+          }
         ]
       },
       {
@@ -42,10 +165,19 @@
         "category": "Ballot Measures",
         "contentGoal": "Extract current and past ballot measures for San Francisco County — measure identifier (letter/number), full title, election date, sponsoring jurisdiction, measure type (bond, tax, initiative, ordinance, charter amendment, etc.), summary description, and official outcome (passed/failed) where available.",
         "hints": [
+          "The Department's site (sfelections.sfgov.org) now redirects to sf.gov, which answers automated requests with a browser check.",
           "San Francisco County Registrar of Voters publishes ballot measures at this URL",
           "Extract current and past ballot measures — measure letter/number, title, election date, jurisdiction (county, city, district), measure type (bond, tax, initiative, etc.), short description, and outcome when available",
           "Use these EXACT field names: externalId, title, electionDate, jurisdiction, measureType, description, outcome"
-        ]
+        ],
+        "publisher": {
+          "name": "San Francisco Department of Elections",
+          "url": "https://sfelections.sfgov.org/whats-on-the-ballot"
+        },
+        "unavailable": {
+          "reason": "browser-check",
+          "checkedOn": "2026-12-24"
+        }
       },
       {
         "url": "https://netfile.com/connect2/api/public/?aid=sfo",
@@ -56,8 +188,33 @@
           "San Francisco County campaign finance disclosure portal",
           "Extract campaign finance filings — committee name, candidate or measure supported/opposed, filing date, total contributions, total expenditures, top contributors (name, amount), and reporting period",
           "Use these EXACT field names: committeeId, committeeName, candidateOrMeasure, filingDate, totalContributions, totalExpenditures, reportingPeriod"
-        ]
+        ],
+        "publisher": {
+          "name": "San Francisco Ethics Commission (NetFile)",
+          "url": "https://public.netfile.com/pub2/?aid=SFO"
+        },
+        "unavailable": {
+          "reason": "browser-check",
+          "checkedOn": "2026-12-24"
+        }
       }
-    ]
+    ],
+    "boundarySources": {
+      "ocdIdPrefix": "ocd-division/country:us/state:ca/county:san_francisco",
+      "geoportalLayers": [
+        {
+          "url": "https://services.arcgis.com/Zs2aNLFN00jrS4gG/arcgis/rest/services/Current_Supervisor_Districts_from_DataSF_pulled_nightly_/FeatureServer/0",
+          "outFields": "sup_dist,sup_name",
+          "jurisdictionType": "COUNTY_SUPERVISOR_DISTRICT",
+          "level": "COUNTY",
+          "nameField": "sup_dist",
+          "districtField": "sup_dist",
+          "fipsField": "sup_dist",
+          "fipsPrefix": "sup-06075-",
+          "ocdIdSegment": "/supervisorial_district:${district}",
+          "nameTemplate": "San Francisco Supervisorial District ${district}"
+        }
+      ]
+    }
   }
 }
