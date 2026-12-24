@@ -1,38 +1,206 @@
 {
   "name": "california-santa-clara",
   "displayName": "Santa Clara County",
-  "description": "Santa Clara County civic data from official county government websites",
-  "version": "0.2.1",
+  "description": "Santa Clara County civic data from the Clerk of the Board's iQM2 portal and the county GIS",
+  "version": "0.3.0",
   "config": {
     "regionId": "california-santa-clara",
     "regionName": "Santa Clara County",
     "parentRegionId": "california",
     "fipsCode": "06085",
-    "description": "Santa Clara County civic data from official county government websites",
+    "description": "Santa Clara County civic data from the Clerk of the Board's iQM2 portal and the county GIS",
     "timezone": "America/Los_Angeles",
     "stateCode": "CA",
     "dataSources": [
       {
-        "url": "https://santaclaracounty.legistar.com/Calendar.aspx",
+        "url": "https://sccgov.iqm2.com/Citizens/Calendar.aspx",
+        "publisher": {
+          "name": "Santa Clara County Board of Supervisors (iQM2)",
+          "url": "https://sccgov.iqm2.com/Citizens/Calendar.aspx"
+        },
         "dataType": "meetings",
         "category": "Board of Supervisors",
-        "contentGoal": "Extract scheduled and past Santa Clara County Board of Supervisors meetings — meeting date, time, location, agenda PDF link, and minutes link when available. Each item should yield one Meeting record with externalId (date + body slug), title, body ('Santa Clara County Board of Supervisors'), scheduledAt (combined date + time), location, agendaUrl, minutesUrl.",
+        "sourceType": "html_scrape",
+        "contentGoal": "Santa Clara County Board of Supervisors meetings, from the Clerk of the Board's iQM2 portal (sccgov.iqm2.com), which serves the county's agendas, minutes and video: one row per meeting with its name, date and start time, agenda and video. The county website (santaclaracounty.gov) refuses automated requests.",
         "hints": [
-          "Santa Clara County Board of Supervisors publishes meeting agendas at this URL",
-          "Use these EXACT field names: externalId, title, body, scheduledAt, location, agendaUrl, minutesUrl",
-          "Past meetings and upcoming meetings may live on the same page or on tabbed/paginated sections — capture both when present"
-        ]
+          "The calendar lists every county body's meetings for the current year, by month; a new year starts on 1 January, so the next year's meetings appear then and earlier years accumulate from the daily sync. Rows are kept only where the body is the Board: the row text reads 'Board of Supervisors - <meeting type>'. Its committees and the many commissions that meet in the Board chambers are other bodies.",
+          "The Board meets twice in most regular weeks: a Monday afternoon session (presentations and closed session) and the Tuesday 9:30 AM regular meeting. Each is its own meeting with its own id and agenda, as are budget workshops and hearings.",
+          "The meeting id keys the externalId; it is read from the meeting's detail link (Detail_Meeting.aspx?ID=). The link text is the date and start time ('Jan 13, 2026 9:30 AM').",
+          "agendaUrl is the agenda (FileOpen.aspx?Type=14), not the agenda packet (Type=1), which carries every attachment.",
+          "videoUrl is read from the row's Video link. Meetings with no recording (on 2026-12-23, five afternoon closed-session meetings) carry a hidden placeholder link instead, which is skipped, so they have no videoUrl.",
+          "Minutes links are not mapped: the meeting record has no minutes-link field (opuspopuli#814)."
+        ],
+        "staticManifest": {
+          "containerSelector": "body",
+          "itemSelector": ".MeetingRow:has(.RowDetails:contains(\"Board of Supervisors - \"))",
+          "fieldMappings": [
+            {
+              "fieldName": "meetingId",
+              "selector": ".RowLink a",
+              "extractionMethod": "attribute",
+              "attribute": "href",
+              "transform": {
+                "type": "regex_replace",
+                "params": {
+                  "pattern": "^.*[?&]ID=(\\d+).*$",
+                  "replacement": "$1"
+                }
+              },
+              "required": true
+            },
+            {
+              "fieldName": "meetingName",
+              "selector": ".RowDetails",
+              "extractionMethod": "text",
+              "required": true
+            },
+            {
+              "fieldName": "meetingDate",
+              "selector": ".RowLink a",
+              "extractionMethod": "text",
+              "transform": {
+                "type": "regex_replace",
+                "params": {
+                  "pattern": "^\\s*([A-Z][a-z]{2} \\d{1,2}, \\d{4}).*$",
+                  "replacement": "$1"
+                }
+              },
+              "required": true
+            },
+            {
+              "fieldName": "meetingTime",
+              "selector": ".RowLink a",
+              "extractionMethod": "text",
+              "transform": {
+                "type": "regex_replace",
+                "params": {
+                  "pattern": "^.*?(\\d{1,2}:\\d{2} [AP]M)\\s*$",
+                  "replacement": "$1"
+                }
+              },
+              "required": true
+            },
+            {
+              "fieldName": "meetingDay",
+              "selector": "",
+              "extractionMethod": "composite",
+              "template": "{meetingDate}",
+              "transform": {
+                "type": "date_parse"
+              },
+              "required": true
+            },
+            {
+              "fieldName": "scheduledAt",
+              "selector": "",
+              "extractionMethod": "composite",
+              "template": "{meetingDay:date} {meetingTime}",
+              "required": true
+            },
+            {
+              "fieldName": "body",
+              "selector": "",
+              "extractionMethod": "constant",
+              "defaultValue": "Santa Clara County Board of Supervisors",
+              "required": true
+            },
+            {
+              "fieldName": "externalId",
+              "selector": "",
+              "extractionMethod": "composite",
+              "template": "california-santa-clara-iqm2-{meetingId}",
+              "required": true
+            },
+            {
+              "fieldName": "title",
+              "selector": "",
+              "extractionMethod": "composite",
+              "template": "{meetingName} — {meetingDay:date}",
+              "required": true
+            },
+            {
+              "fieldName": "agendaUrl",
+              "selector": "a[href*=\"Type=14&\"]",
+              "extractionMethod": "attribute",
+              "attribute": "href",
+              "transform": {
+                "type": "url_resolve"
+              },
+              "required": false
+            },
+            {
+              "fieldName": "videoUrl",
+              "selector": "a[id*=\"lnkMeetingVideo\"]:not(.HiddenDocumentLink)",
+              "extractionMethod": "attribute",
+              "attribute": "onclick",
+              "transform": {
+                "type": "regex_replace",
+                "params": {
+                  "pattern": "^.*?(/Citizens/SplitView\\.aspx\\?Mode=Video&(?:amp;)?MeetingID=\\d+).*$",
+                  "replacement": "https://sccgov.iqm2.com$1"
+                }
+              },
+              "required": false
+            }
+          ]
+        }
       },
       {
-        "url": "https://bos.santaclaracounty.gov/board-supervisors",
+        "url": "https://maps.santaclaracounty.gov/server/rest/services/basic/SCCSupervisorialDistricts/MapServer/0/query",
+        "publisher": {
+          "name": "Santa Clara County GIS: Supervisorial Districts",
+          "url": "https://maps.santaclaracounty.gov/server/rest/services/basic/SCCSupervisorialDistricts/MapServer/0"
+        },
         "dataType": "representatives",
         "category": "Board of Supervisors",
-        "contentGoal": "Extract Santa Clara County Board of Supervisors members — name, district number, party affiliation if listed, photo URL, contact info (phone, email, district office address), and profile page link. Construct externalId as 'california-santa-clara-supervisor-{district}' using the district number.",
+        "sourceType": "api",
+        "contentGoal": "Santa Clara County Board of Supervisors — one member per supervisorial district, from the county's official 2021 supervisorial district layer, which names each district's supervisor. The county website (santaclaracounty.gov) refuses automated requests.",
         "hints": [
-          "Most California counties have 5 supervisors; do not hardcode the count — extract whatever the page lists.",
-          "Use these EXACT field names: externalId, name, district, party (optional), photoUrl, detailUrl",
-          "Districts are numeric (e.g., \"1\", \"2\") — strip any \"District\" prefix label from extracted values",
-          "externalId: construct externalId as 'california-santa-clara-supervisor-{district}' using the district number"
+          "The layer is the official supervisorial district boundary layer, effective 2022-01-13 (2020 Census). NAME is the district's supervisor; DISTRICT is '1'–'5' and ties a member to the boundary layer below.",
+          "The layer records no last-edited date, so it cannot show when a seat change was entered. Check its names against a recent Board agenda after a seat changes hands.",
+          "On 2026-12-23 the layer's five names matched the Board listed on the 2026-12-15 agenda, except that the agenda spells District 2's supervisor 'Betty Dương' and the layer 'Betty Duong', without diacritics; the layer's spelling is stored.",
+          "No photo, contact details or biography: the layer has none, and the Board's and supervisors' pages refuse automated requests."
+        ],
+        "api": {
+          "resultsPath": "features",
+          "queryParams": {
+            "where": "1=1",
+            "outFields": "DISTRICT,NAME",
+            "returnGeometry": "false",
+            "f": "json"
+          },
+          "compositeFields": {
+            "externalId": "california-santa-clara-supervisor-{attributes.DISTRICT}",
+            "name": "{attributes.NAME}",
+            "district": "{attributes.DISTRICT}"
+          }
+        },
+        "gaps": [
+          {
+            "field": "photos",
+            "reason": "browser-check",
+            "checkedOn": "2026-12-23"
+          },
+          {
+            "field": "email",
+            "reason": "browser-check",
+            "checkedOn": "2026-12-23"
+          },
+          {
+            "field": "phone",
+            "reason": "browser-check",
+            "checkedOn": "2026-12-23"
+          },
+          {
+            "field": "website",
+            "reason": "browser-check",
+            "checkedOn": "2026-12-23"
+          },
+          {
+            "field": "bio",
+            "reason": "browser-check",
+            "checkedOn": "2026-12-23"
+          }
         ]
       },
       {
@@ -44,7 +212,15 @@
           "Santa Clara County Registrar of Voters publishes ballot measures at this URL",
           "Extract current and past ballot measures — measure letter/number, title, election date, jurisdiction (county, city, district), measure type (bond, tax, initiative, etc.), short description, and outcome when available",
           "Use these EXACT field names: externalId, title, electionDate, jurisdiction, measureType, description, outcome"
-        ]
+        ],
+        "publisher": {
+          "name": "Santa Clara County Registrar of Voters",
+          "url": "https://vote.santaclaracounty.gov/candidates-measures/recalls-measures-initiatives"
+        },
+        "unavailable": {
+          "reason": "browser-check",
+          "checkedOn": "2026-12-23"
+        }
       },
       {
         "url": "https://netfile.com/connect2/api/public/?aid=SCC",
@@ -55,8 +231,33 @@
           "Santa Clara County campaign finance disclosure portal",
           "Extract campaign finance filings — committee name, candidate or measure supported/opposed, filing date, total contributions, total expenditures, top contributors (name, amount), and reporting period",
           "Use these EXACT field names: committeeId, committeeName, candidateOrMeasure, filingDate, totalContributions, totalExpenditures, reportingPeriod"
-        ]
+        ],
+        "publisher": {
+          "name": "Santa Clara County Registrar of Voters (NetFile)",
+          "url": "https://public.netfile.com/pub2/?aid=SCC"
+        },
+        "unavailable": {
+          "reason": "browser-check",
+          "checkedOn": "2026-12-23"
+        }
       }
-    ]
+    ],
+    "boundarySources": {
+      "ocdIdPrefix": "ocd-division/country:us/state:ca/county:santa_clara",
+      "geoportalLayers": [
+        {
+          "url": "https://maps.santaclaracounty.gov/server/rest/services/basic/SCCSupervisorialDistricts/MapServer/0",
+          "outFields": "DISTRICT,NAME",
+          "jurisdictionType": "COUNTY_SUPERVISOR_DISTRICT",
+          "level": "COUNTY",
+          "nameField": "DISTRICT",
+          "districtField": "DISTRICT",
+          "fipsField": "DISTRICT",
+          "fipsPrefix": "sup-06085-",
+          "ocdIdSegment": "/supervisorial_district:${district}",
+          "nameTemplate": "Santa Clara County Supervisorial District ${district}"
+        }
+      ]
+    }
   }
 }
