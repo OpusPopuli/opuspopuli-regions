@@ -1280,6 +1280,16 @@
           "type": "string",
           "description": "JSON path to the items array in the response (default 'results'). Use \"$\" when the response body IS the array — OData services such as Legistar's Web API return a bare [...] with no envelope. A bare array is accepted even if this is omitted."
         },
+        "excludeRecords": {
+          "type": "object",
+          "additionalProperties": { "type": "string", "minLength": 1 },
+          "description": "Records to drop before mapping: raw response field -> regular expression. A record whose field matches is not mapped or stored. Patterns name the API's own top-level fields (this runs before fieldMappings); a missing field does not match, numbers and booleans match as their string form. The run reports how many were dropped, and an invalid pattern fails the source. Example: { \"title\": \"^Test \" } for PrimeGov's placeholder meetings (opuspopuli#1630)."
+        },
+        "timezone": {
+          "type": "string",
+          "minLength": 1,
+          "description": "IANA zone (e.g. 'America/Los_Angeles') whose wall-clock date decides ${year} and ${previousYear} in url and queryParams. Those placeholders are resolved on every run, so a per-year archive moves on at New Year without an edit. Required when either is used: containers run UTC (opuspopuli#1630)."
+        },
         "compositeFields": {
           "type": "object",
           "additionalProperties": {
