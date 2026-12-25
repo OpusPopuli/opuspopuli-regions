@@ -751,6 +751,16 @@ export interface ApiSourceConfig {
    */
   resultsPath?: string;
   /**
+   * Records to drop before mapping: raw response field -> regular expression. A record whose field matches is not mapped or stored. Patterns name the API's own top-level fields (this runs before fieldMappings); a missing field does not match, numbers and booleans match as their string form. The run reports how many were dropped, and an invalid pattern fails the source. Example: { "title": "^Test " } for PrimeGov's placeholder meetings (opuspopuli#1630).
+   */
+  excludeRecords?: {
+    [k: string]: string;
+  };
+  /**
+   * IANA zone (e.g. 'America/Los_Angeles') whose wall-clock date decides ${year} and ${previousYear} in url and queryParams. Those placeholders are resolved on every run, so a per-year archive moves on at New Year without an edit. Required when either is used: containers run UTC (opuspopuli#1630).
+   */
+  timezone?: string;
+  /**
    * Fields built by interpolating other fields of the same record, applied AFTER fieldMappings (so templates reference the renamed names) and resolved in declaration order, so a later template may reference an earlier one — reordering keys changes behaviour. Same {field} placeholders and :date|lower|upper|slug|trim formatters as the HTML extractor's 'composite' method, and all-or-nothing for the same reason: a missing placeholder yields no value rather than a half-built one. Use it when an API splits one domain value across two response fields — e.g. Legistar returns EventDate and EventTime separately. See opuspopuli#1162.
    */
   compositeFields?: {

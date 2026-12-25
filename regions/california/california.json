@@ -2,7 +2,7 @@
   "name": "california",
   "displayName": "California",
   "description": "California civic and campaign finance data from official state government websites",
-  "version": "1.15.1",
+  "version": "1.15.2",
   "config": {
     "regionId": "california",
     "regionName": "California",
@@ -2092,7 +2092,11 @@
       "^Download a high resolution photo\\s*\\.\\s*",
       "^\\(\\s*Download\\s*\\|\\s*[\\d.]+\\s*[KM]B\\s*\\)\\s*",
       "^.{0,80}?\\bAssemblymember, District \\d+\\s+",
-      "^(?:\\S+ \\((?:Chinese|Spanish|Vietnamese|Tagalog|Korean|Punjabi|Hindi|Arabic)\\)\\s*)+"
+      "^(?:\\S+ \\((?:Chinese|Spanish|Vietnamese|Tagalog|Korean|Punjabi|Hindi|Arabic)\\)\\s*)+",
+      "^\\d+(?:st|nd|rd|th) District Supervisor\\s+",
+      "\\s*Supervisor \\S+ represents the Board of Supervisors on the following.*$",
+      "\\s*In addition to serving as County Supervisor, Supervisor .*$",
+      "\\s*Staff to Supervisor .*$"
     ]
   }
 }

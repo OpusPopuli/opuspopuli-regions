@@ -1,63 +1,364 @@
 {
   "name": "california-santa-cruz",
   "displayName": "Santa Cruz County",
-  "description": "Santa Cruz County civic data from official county government websites",
-  "version": "0.3.0",
+  "description": "Santa Cruz County civic data from the county's PrimeGov meeting portal, Board of Supervisors pages, Elections Department and GIS",
+  "version": "0.4.0",
   "config": {
     "regionId": "california-santa-cruz",
     "regionName": "Santa Cruz County",
     "parentRegionId": "california",
     "fipsCode": "06087",
-    "description": "Santa Cruz County civic data from official county government websites",
+    "description": "Santa Cruz County civic data from the county's PrimeGov meeting portal, Board of Supervisors pages, Elections Department and GIS",
     "timezone": "America/Los_Angeles",
     "stateCode": "CA",
     "dataSources": [
       {
-        "url": "https://santacruzcountyca.iqm2.com/Citizens/Default.aspx",
+        "url": "https://santacruzcountyca.primegov.com/api/v2/PublicPortal/ListUpcomingMeetingsByCommitteeId",
+        "publisher": {
+          "name": "Santa Cruz County Board of Supervisors (PrimeGov)",
+          "url": "https://santacruzcountyca.primegov.com/public/portal"
+        },
         "dataType": "meetings",
-        "category": "Board of Supervisors",
-        "contentGoal": "Extract scheduled and past Santa Cruz County Board of Supervisors meetings — meeting date, time, location, agenda PDF link, and minutes link when available. Each item should yield one Meeting record with externalId (date + body slug), title, body ('Santa Cruz County Board of Supervisors'), scheduledAt (combined date + time), location, agendaUrl, minutesUrl.",
+        "category": "Board of Supervisors — Upcoming",
+        "sourceType": "api",
+        "contentGoal": "Santa Cruz County Board of Supervisors meetings posted ahead, from PrimeGov's public portal API: date, time, title, agenda and video.",
         "hints": [
-          "Santa Cruz County Board of Supervisors publishes meeting agendas at this URL",
-          "Use these EXACT field names: externalId, title, body, scheduledAt, location, agendaUrl, minutesUrl",
-          "Past meetings and upcoming meetings may live on the same page or on tabbed/paginated sections — capture both when present"
-        ]
+          "The county's Board of Supervisors page links this PrimeGov portal for meeting materials; its iQM2 calendar (santacruzcountyca.iqm2.com) stops at 2024-12-27. The portal's own scripts (_Upcoming.js, _Archived.js) call this JSON API.",
+          "committeeId 1 is the Board of Supervisors. Assessment Appeals (5), Flood Control zones (3, 4), City Selection (8) and the Successor Agency (6) are other bodies.",
+          "agendaUrl is built the way the portal builds its links (getHref in _Upcoming.js): the PDF agenda is /Public/CompiledDocument?meetingTemplateId=<the agenda's templateId>&compileOutputType=1. In all 55 Board meetings of 2025–2026 the first document is the HTML agenda, whose templateId is the PDF agenda's, so documentList.0.templateId is the agenda. A meeting with no documents yet gets no agendaUrl.",
+          "dateTime is Pacific wall-clock time with no offset (\"2026-01-13T09:00:00\"); scheduledAt reads it in America/Los_Angeles.",
+          "Minutes are published as a document (templateName 'Minutes') but are not mapped: the meeting record has no minutes-link field (opuspopuli#814).",
+          "The upcoming list carries placeholder meetings titled 'Test … Meeting' (2027-12-25 on 2026-12-25); excludeRecords drops them. The archive lists have none."
+        ],
+        "api": {
+          "resultsPath": "$",
+          "queryParams": {
+            "committeeId": "1"
+          },
+          "excludeRecords": {
+            "title": "^Test "
+          },
+          "compositeFields": {
+            "body": "Santa Cruz County Board of Supervisors",
+            "externalId": "california-santa-cruz-primegov-{id}",
+            "title": "{title} — {dateTime:date}",
+            "scheduledAt": {
+              "template": "{dateTime}",
+              "timezone": "America/Los_Angeles"
+            },
+            "agendaUrl": "https://santacruzcountyca.primegov.com/Public/CompiledDocument?meetingTemplateId={documentList.0.templateId}&compileOutputType=1"
+          }
+        }
       },
       {
-        "url": "https://www.santacruzcountyca.gov/Departments/CountyAdministrativeOffice/BoardofSupervisors.aspx",
+        "url": "https://santacruzcountyca.primegov.com/api/v2/PublicPortal/ListArchivedMeetingsByCommitteeId",
+        "publisher": {
+          "name": "Santa Cruz County Board of Supervisors (PrimeGov)",
+          "url": "https://santacruzcountyca.primegov.com/public/portal"
+        },
+        "dataType": "meetings",
+        "category": "Board of Supervisors — This Year",
+        "sourceType": "api",
+        "contentGoal": "Santa Cruz County Board of Supervisors meetings held this year, from PrimeGov's public portal API: date, time, title, agenda and video.",
+        "hints": [
+          "The county's Board of Supervisors page links this PrimeGov portal for meeting materials; its iQM2 calendar (santacruzcountyca.iqm2.com) stops at 2024-12-27. The portal's own scripts (_Upcoming.js, _Archived.js) call this JSON API.",
+          "committeeId 1 is the Board of Supervisors. Assessment Appeals (5), Flood Control zones (3, 4), City Selection (8) and the Successor Agency (6) are other bodies.",
+          "agendaUrl is built the way the portal builds its links (getHref in _Upcoming.js): the PDF agenda is /Public/CompiledDocument?meetingTemplateId=<the agenda's templateId>&compileOutputType=1. In all 55 Board meetings of 2025–2026 the first document is the HTML agenda, whose templateId is the PDF agenda's, so documentList.0.templateId is the agenda. A meeting with no documents yet gets no agendaUrl.",
+          "dateTime is Pacific wall-clock time with no offset (\"2026-01-13T09:00:00\"); scheduledAt reads it in America/Los_Angeles.",
+          "Minutes are published as a document (templateName 'Minutes') but are not mapped: the meeting record has no minutes-link field (opuspopuli#814).",
+          "The archive is one list per calendar year. ${year} is resolved each run on Pacific time (api.timezone), so the source moves on at New Year without an edit.",
+          "The two archive sources share a URL and differ only in year, so each has its own category: the pipeline keys a source's run on URL and category (opuspopuli#984)."
+        ],
+        "api": {
+          "resultsPath": "$",
+          "queryParams": {
+            "year": "${year}",
+            "committeeId": "1"
+          },
+          "timezone": "America/Los_Angeles",
+          "excludeRecords": {
+            "title": "^Test "
+          },
+          "compositeFields": {
+            "body": "Santa Cruz County Board of Supervisors",
+            "externalId": "california-santa-cruz-primegov-{id}",
+            "title": "{title} — {dateTime:date}",
+            "scheduledAt": {
+              "template": "{dateTime}",
+              "timezone": "America/Los_Angeles"
+            },
+            "agendaUrl": "https://santacruzcountyca.primegov.com/Public/CompiledDocument?meetingTemplateId={documentList.0.templateId}&compileOutputType=1"
+          }
+        }
+      },
+      {
+        "url": "https://santacruzcountyca.primegov.com/api/v2/PublicPortal/ListArchivedMeetingsByCommitteeId",
+        "publisher": {
+          "name": "Santa Cruz County Board of Supervisors (PrimeGov)",
+          "url": "https://santacruzcountyca.primegov.com/public/portal"
+        },
+        "dataType": "meetings",
+        "category": "Board of Supervisors — Last Year",
+        "sourceType": "api",
+        "contentGoal": "Santa Cruz County Board of Supervisors meetings held last year, from PrimeGov's public portal API: date, time, title, agenda and video.",
+        "hints": [
+          "The county's Board of Supervisors page links this PrimeGov portal for meeting materials; its iQM2 calendar (santacruzcountyca.iqm2.com) stops at 2024-12-27. The portal's own scripts (_Upcoming.js, _Archived.js) call this JSON API.",
+          "committeeId 1 is the Board of Supervisors. Assessment Appeals (5), Flood Control zones (3, 4), City Selection (8) and the Successor Agency (6) are other bodies.",
+          "agendaUrl is built the way the portal builds its links (getHref in _Upcoming.js): the PDF agenda is /Public/CompiledDocument?meetingTemplateId=<the agenda's templateId>&compileOutputType=1. In all 55 Board meetings of 2025–2026 the first document is the HTML agenda, whose templateId is the PDF agenda's, so documentList.0.templateId is the agenda. A meeting with no documents yet gets no agendaUrl.",
+          "dateTime is Pacific wall-clock time with no offset (\"2026-01-13T09:00:00\"); scheduledAt reads it in America/Los_Angeles.",
+          "Minutes are published as a document (templateName 'Minutes') but are not mapped: the meeting record has no minutes-link field (opuspopuli#814).",
+          "Last year's archive keeps a meeting's late-posted minutes and video current after New Year. PrimeGov's history starts in 2025; earlier meetings were on iQM2.",
+          "The two archive sources share a URL and differ only in year, so each has its own category: the pipeline keys a source's run on URL and category (opuspopuli#984)."
+        ],
+        "api": {
+          "resultsPath": "$",
+          "queryParams": {
+            "year": "${previousYear}",
+            "committeeId": "1"
+          },
+          "timezone": "America/Los_Angeles",
+          "excludeRecords": {
+            "title": "^Test "
+          },
+          "compositeFields": {
+            "body": "Santa Cruz County Board of Supervisors",
+            "externalId": "california-santa-cruz-primegov-{id}",
+            "title": "{title} — {dateTime:date}",
+            "scheduledAt": {
+              "template": "{dateTime}",
+              "timezone": "America/Los_Angeles"
+            },
+            "agendaUrl": "https://santacruzcountyca.primegov.com/Public/CompiledDocument?meetingTemplateId={documentList.0.templateId}&compileOutputType=1"
+          }
+        }
+      },
+      {
+        "url": "https://www.santacruzcountyca.gov/Government/BoardofSupervisors/ContactUs.aspx",
+        "publisher": {
+          "name": "Santa Cruz County Board of Supervisors",
+          "url": "https://www.santacruzcountyca.gov/Government/BoardofSupervisors.aspx"
+        },
         "dataType": "representatives",
         "category": "Board of Supervisors",
-        "contentGoal": "Extract Santa Cruz County Board of Supervisors members — name, district number, party affiliation if listed, photo URL, contact info (phone, email, district office address), and profile page link. Construct externalId as 'california-santa-cruz-supervisor-{district}' using the district number.",
+        "sourceType": "html_scrape",
+        "contentGoal": "Santa Cruz County Board of Supervisors — one member per supervisorial district, from the Board's Contact Us page, whose table names each supervisor with their district and email. Each member's district page carries their biography.",
+        "staticManifest": {
+          "containerSelector": "table.scc-table",
+          "itemSelector": "tbody tr:has(th:contains(\"District\"))",
+          "fieldMappings": [
+            {
+              "fieldName": "name",
+              "selector": "th strong",
+              "extractionMethod": "text",
+              "transform": {
+                "type": "name_format",
+                "params": {}
+              },
+              "required": true
+            },
+            {
+              "fieldName": "chamber",
+              "selector": "",
+              "extractionMethod": "constant",
+              "defaultValue": "Board of Supervisors",
+              "required": true
+            },
+            {
+              "fieldName": "district",
+              "selector": "th",
+              "extractionMethod": "text",
+              "transform": {
+                "type": "regex_replace",
+                "params": {
+                  "pattern": ".*\\(District\\s*(\\d+)\\).*",
+                  "replacement": "$1"
+                }
+              },
+              "required": true
+            },
+            {
+              "fieldName": "externalId",
+              "selector": "",
+              "extractionMethod": "composite",
+              "template": "california-santa-cruz-supervisor-{district}",
+              "required": true
+            },
+            {
+              "fieldName": "contactInfo.email",
+              "selector": "td a[href^=\"mailto:\"]",
+              "extractionMethod": "attribute",
+              "attribute": "href",
+              "transform": {
+                "type": "regex_replace",
+                "params": {
+                  "pattern": "^mailto:",
+                  "replacement": ""
+                }
+              },
+              "required": false
+            },
+            {
+              "fieldName": "detailUrl",
+              "selector": "",
+              "extractionMethod": "composite",
+              "template": "https://www.santacruzcountyca.gov/Government/BoardofSupervisors/District{district}.aspx",
+              "required": false
+            },
+            {
+              "fieldName": "contactInfo.website",
+              "selector": "",
+              "extractionMethod": "composite",
+              "template": "https://www.santacruzcountyca.gov/Government/BoardofSupervisors/District{district}.aspx",
+              "required": false
+            }
+          ]
+        },
+        "detailFields": {
+          "photoUrl": "img.bdmemberpic|attr:src",
+          "bio": "div:has(> p > img.bdmemberpic)"
+        },
         "hints": [
-          "externalId: construct as 'california-santa-cruz-supervisor-{district}' using the district number",
-          "The HTML body contains only an error message: 'Sorry - an unhandled error occured. Please try again later.'",
-          "No table rows, list items, or data containers are present to extract representative information.",
-          "No image tags or photo elements exist to extract photoUrl.",
-          "No links or anchor tags are present to extract detailUrl."
+          "The Contact Us table is the one place all five members are listed together; the Board page links each district's page (District1.aspx … District5.aspx), which is detailUrl.",
+          "The 'All Board Members' row names no district and is excluded by the item selector. The selector cannot say '(District': a parenthesis inside :contains breaks the selector parser.",
+          "Each district page sets the portrait (img.bdmemberpic) at the head of the biography; the bio is that portrait's container. The container runs on into committee lists, staff, office hours and district news, which the state's bioTrimPatterns cut at the first of them (bio patterns are read from the state plugin, not the county's). Previewed on all 135 scraped bios on UAT on 2026-12-25: exactly the five Santa Cruz bios change.",
+          "photoUrl is the portrait's src, which is site-relative ('/portals/0/County/BDS/…'); detail fields resolve it against the district page (opuspopuli#1632).",
+          "Districts come from the county GIS layer County_Supervisor_Districts (FeatureServer/18), found through the county's ArcGIS Hub (opendata-sccgis). Super_Dist is 'SUPER-4': digits are read from it wherever districts are compared, and names come from the layer's own NAME ('Supervisorial District 4')."
         ]
       },
       {
-        "url": "https://votescount.santacruzcountyca.gov/MainMenu/CandidatesandMeasures.aspx",
+        "url": "https://votescount.santacruzcountyca.gov/Home.aspx",
+        "publisher": {
+          "name": "Santa Cruz County Elections Department",
+          "url": "https://votescount.santacruzcountyca.gov/Home/CandidatesandMeasures.aspx"
+        },
         "dataType": "propositions",
         "category": "Ballot Measures",
-        "contentGoal": "Extract current and past ballot measures for Santa Cruz County — measure identifier (letter/number), full title, election date, sponsoring jurisdiction, measure type (bond, tax, initiative, ordinance, charter amendment, etc.), summary description, and official outcome (passed/failed) where available.",
+        "sourceType": "html_scrape",
+        "contentGoal": "Santa Cruz County local ballot measures from the Elections Department: each election's Local Measures page links a page per measure, which links the measure's full text, impartial analysis and arguments as PDFs. Each measure yields externalId, title, electionDate, status and detailUrl (the full-text PDF, which the pipeline turns into fullText).",
+        "staticManifest": {
+          "containerSelector": "body",
+          "itemSelector": "div.Normal:has(a[href$=\"Text.pdf\"])",
+          "fieldMappings": [
+            {
+              "fieldName": "title",
+              "selector": "h1",
+              "extractionMethod": "text",
+              "scope": "container",
+              "required": true
+            },
+            {
+              "fieldName": "measureLetter",
+              "selector": "h1",
+              "extractionMethod": "text",
+              "scope": "container",
+              "transform": {
+                "type": "regex_replace",
+                "params": {
+                  "pattern": "^\\s*Measure\\s+([A-Z]+)\\s*$",
+                  "replacement": "$1"
+                }
+              },
+              "required": true
+            },
+            {
+              "fieldName": "electionDate",
+              "selector": "a.site-breadcrumb:contains(\" Election\")",
+              "extractionMethod": "text",
+              "scope": "container",
+              "transform": {
+                "type": "date_parse"
+              },
+              "required": true
+            },
+            {
+              "fieldName": "detailUrl",
+              "selector": "a[href$=\"Text.pdf\"]",
+              "extractionMethod": "attribute",
+              "attribute": "href",
+              "transform": {
+                "type": "url_resolve",
+                "params": {
+                  "base": "https://votescount.santacruzcountyca.gov"
+                }
+              },
+              "required": true
+            },
+            {
+              "fieldName": "externalId",
+              "selector": "",
+              "extractionMethod": "composite",
+              "template": "california-santa-cruz-{electionDate:date}-measure-{measureLetter:lower}",
+              "required": true
+            },
+            {
+              "fieldName": "status",
+              "selector": "",
+              "extractionMethod": "constant",
+              "defaultValue": "pending",
+              "required": false
+            }
+          ]
+        },
+        "linkDiscovery": {
+          "steps": [
+            {
+              "textPattern": "(Primary|General|Special|Consolidated) Election",
+              "hrefPattern": "/Home/Elections/",
+              "select": "all"
+            },
+            {
+              "textPattern": "^\\s*Local Measures\\s*$",
+              "select": "first"
+            },
+            {
+              "textPattern": "^\\s*Measure [A-Z]+\\s*$",
+              "hrefPattern": "/LocalMeasures/",
+              "select": "all"
+            }
+          ],
+          "maxLeafPages": 20
+        },
         "hints": [
-          "Santa Cruz County Registrar of Voters publishes ballot measures at this URL",
-          "Extract current and past ballot measures — measure letter/number, title, election date, jurisdiction (county, city, district), measure type (bond, tax, initiative, etc.), short description, and outcome when available",
-          "Use these EXACT field names: externalId, title, electionDate, jurisdiction, measureType, description, outcome"
+          "The Elections home page links each current election ('November 3, 2026 California General Election'); its 'Local Measures' page lists one link per measure; each measure page links its documents as PDFs under /Portals/16/.",
+          "The measure page has no description in HTML, only PDFs, so title is the page's h1 ('Measure D'). The full text PDF ('Measure D Text.pdf', or 'Measure N Full Text.pdf') is detailUrl, and the measure's analysis is generated from it.",
+          "electionDate is read from the breadcrumb ('November 3, 2026 California General Election'). The selector needs the space in ' Election': the crumb before it reads 'Elections'. The h1 and the breadcrumb sit outside the measure's module, hence scope 'container' with containerSelector 'body'.",
+          "status 'pending' is the constant the county pages support: they list what is on the ballot, and results are published elsewhere."
         ]
       },
       {
-        "url": "https://netfile.com/connect2/api/public/?aid=SCCO",
+        "url": "https://public.netfile.com/pub2/Default.aspx?aid=SCCO",
+        "publisher": {
+          "name": "Santa Cruz County Elections Department (NetFile)",
+          "url": "https://public.netfile.com/pub2/Default.aspx?aid=SCCO"
+        },
         "dataType": "campaign_finance",
         "category": "Campaign Disclosure",
-        "contentGoal": "Extract campaign finance disclosure filings for Santa Cruz County — committee name, filer type (candidate/measure committee), election, total contributions received, total expenditures made, and top contributors with amounts.",
+        "contentGoal": "Campaign finance disclosure filings for Santa Cruz County committees — committee, filer type, filing date, contributions and expenditures.",
         "hints": [
-          "Santa Cruz County campaign finance disclosure portal",
-          "Extract campaign finance filings — committee name, candidate or measure supported/opposed, filing date, total contributions, total expenditures, top contributors (name, amount), and reporting period",
-          "Use these EXACT field names: committeeId, committeeName, candidateOrMeasure, filingDate, totalContributions, totalExpenditures, reportingPeriod"
-        ]
+          "The Elections Department's Campaign Reporting page links this NetFile portal (aid=SCCO); NetFile answers automated requests with a browser check (HTTP 403, 'Just a moment...')."
+        ],
+        "unavailable": {
+          "reason": "browser-check",
+          "checkedOn": "2026-12-25"
+        }
       }
-    ]
+    ],
+    "boundarySources": {
+      "ocdIdPrefix": "ocd-division/country:us/state:ca/county:santa_cruz",
+      "geoportalLayers": [
+        {
+          "url": "https://services1.arcgis.com/jJfZghspGKh8J9Jm/arcgis/rest/services/County_Supervisor_Districts/FeatureServer/18",
+          "outFields": "Super_Dist,NAME",
+          "jurisdictionType": "COUNTY_SUPERVISOR_DISTRICT",
+          "level": "COUNTY",
+          "nameField": "NAME",
+          "districtField": "Super_Dist",
+          "fipsField": "Super_Dist",
+          "fipsPrefix": "sup-06087-",
+          "ocdIdSegment": "/supervisorial_district:${district}",
+          "nameTemplate": "Santa Cruz County ${name}"
+        }
+      ]
+    }
   }
 }
