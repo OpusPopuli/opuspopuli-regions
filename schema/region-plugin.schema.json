@@ -446,7 +446,8 @@
         "url": {
           "type": "string",
           "format": "uri",
-          "description": "URL to fetch data from"
+          "pattern": "^https://",
+          "description": "URL to fetch data from. Must be HTTPS: the platform's config validator rejects a plain-http source, and a rejected config is skipped at boot (opuspopuli#1645)."
         },
         "dataType": {
           "type": "string",

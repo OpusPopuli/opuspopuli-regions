@@ -377,7 +377,7 @@ export interface DeclarativeRegionConfig {
 }
 export interface DataSourceConfig {
   /**
-   * URL to fetch data from
+   * URL to fetch data from. Must be HTTPS: the platform's config validator rejects a plain-http source, and a rejected config is skipped at boot (opuspopuli#1645).
    */
   url: string;
   /**

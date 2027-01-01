@@ -2,7 +2,7 @@
   "name": "california-alpine",
   "displayName": "Alpine County",
   "description": "Alpine County civic data from official county government websites",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "config": {
     "regionId": "california-alpine",
     "regionName": "Alpine County",
@@ -37,7 +37,7 @@
         ]
       },
       {
-        "url": "http://alpinecountyca.gov/388/Election",
+        "url": "https://alpinecountyca.gov/388/Election",
         "dataType": "propositions",
         "category": "Ballot Measures",
         "contentGoal": "Extract current and past ballot measures for Alpine County — measure identifier (letter/number), full title, election date, sponsoring jurisdiction, measure type (bond, tax, initiative, ordinance, charter amendment, etc.), summary description, and official outcome (passed/failed) where available.",
